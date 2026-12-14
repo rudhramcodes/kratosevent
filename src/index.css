@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/* The Christmas Escape — "Gig poster" system.
+   A festive flyer: cream paper, holly red, pine, midnight and gold as flat blocks of colour,
+   giant condensed type (Bricolage Grotesque) with an italic serif voice (Instrument Serif).
+   Rules: flat. Solid colours only; no glass, blur, shadows, glows or gradients on the interface. */
+@theme {
+  --color-cream: #f3ead8;        /* page ground */
+  --color-cream-2: #e8dcc4;      /* step: panels, door insides */
+  --color-ink: #1b1611;
+  --color-ink-2: #4a3f35;        /* secondary text on cream (7:1+) */
+  --color-red: #c42e27;          /* holly: the action colour */
+  --color-red-700: #a3231e;
+  --color-red-900: #6e1714;
+  --color-pine: #123f2f;
+  --color-pine-2: #1c5a43;
+  --color-night: #111a2d;
+  --color-night-2: #1d2942;
+  --color-gold: #f2b53a;
+  --color-snow: #fff8ec;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-ui: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root {
+  --gutter: clamp(16px, 4vw, 56px);
+  --nav-h: 0px;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; background: var(--color-cream); }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+  body {
+    margin: 0; background: var(--color-cream); color: var(--color-ink);
+    font: 400 1.0625rem/1.55 var(--font-ui); font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    overflow-x: clip; -webkit-tap-highlight-color: transparent;
+  }
+  ::selection { background: var(--color-red); color: var(--color-snow); }
+  :focus-visible { outline: 3px solid var(--color-red); outline-offset: 3px; border-radius: 8px; }
+  .on-dark :focus-visible { outline-color: var(--color-gold); }
+  img { max-width: 100%; display: block; }
+  section { scroll-margin-top: var(--nav-h); }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+}
+
+@layer components {
+  .wrap { width: min(1320px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+
+  /* Type. .poster = condensed heavy capitals; .serif = the italic voice. */
+  .poster { font-family: var(--font-display); font-weight: 800; font-stretch: 75%; text-transform: uppercase; line-height: 0.82; letter-spacing: -0.01em; }
+  .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; text-transform: none; }
+  .t-h2 { font-family: var(--font-display); font-weight: 800; font-stretch: 75%; text-transform: uppercase; font-size: clamp(3rem, 1.4rem + 6vw, 7.5rem); line-height: 0.85; letter-spacing: -0.005em; text-wrap: balance; }
+  .t-h2 .serif { font-size: 1.08em; line-height: 0.8; }
+  .t-h3 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.6rem); line-height: 1.1; letter-spacing: -0.01em; }
+  .t-lead { font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem); line-height: 1.45; max-width: 44ch; text-wrap: pretty; }
+  .t-label { font: 700 0.8125rem/1.2 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* Buttons: flat pills. On hover a colour fill (--fill) rises from below in a soft curve,
+     the label's letters roll up one by one (components/Roll.jsx) and the arrow turns. Leaving plays it back. */
+  .btn {
+    --bg-b: var(--color-red); --fg-b: var(--color-snow); --bd-b: var(--color-red);
+    --fill: var(--color-ink); --fg-h: var(--color-cream);
+    --roll: 650ms; --ease-roll: cubic-bezier(0.65, 0, 0.15, 1);
+    position: relative; isolation: isolate; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    min-height: 52px; padding: 0 28px; border-radius: 999px; cursor: pointer;
+    font: 700 1rem/1 var(--font-ui); text-decoration: none; white-space: nowrap;
+    background: var(--bg-b); color: var(--fg-b); border: 2px solid var(--bd-b);
+    transition: transform 400ms var(--ease-spring), color 450ms var(--ease-roll), border-color 450ms var(--ease-roll);
+    touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .btn::before {
+    content: ""; position: absolute; z-index: -1; left: -10%; right: -10%; top: 0; height: 100%;
+    border-radius: 50% 50% 0 0 / 60% 60% 0 0; background: var(--fill);
+    transform: translateY(102%); transition: transform var(--roll) var(--ease-roll), border-radius var(--roll) var(--ease-roll);
+  }
+  .btn-t { display: inline-flex; overflow: hidden; padding-block: 0.15em; margin-block: -0.15em; }
+  .btn-c { display: inline-block; text-shadow: 0 1.6em var(--fg-h); transition: transform var(--roll) var(--ease-roll) calc(var(--i) * 12ms); }
+  .btn .arrow { display: inline-block; transition: transform var(--roll) var(--ease-roll); }
+  @media (hover: hover) {
+    .btn:hover { color: var(--fg-h); border-color: var(--fill); }
+    .btn:hover::before { transform: translateY(0); border-radius: 0; }
+    .btn:hover .btn-c { transform: translateY(-1.6em); }
+    .btn:hover .arrow { transform: translateX(4px) rotate(-45deg); }
+  }
+  .btn:active { transform: scale(0.96); transition-duration: 150ms; }
+
+  .btn-primary { --fill: var(--color-ink); --fg-h: var(--color-cream); }
+  .btn-secondary { --bg-b: transparent; --fg-b: var(--color-ink); --bd-b: var(--color-ink); --fill: var(--color-ink); --fg-h: var(--color-cream); }
+  .on-dark .btn-primary { --bg-b: var(--color-gold); --fg-b: var(--color-ink); --bd-b: var(--color-gold); --fill: var(--color-snow); --fg-h: var(--color-ink); }
+  .on-dark .btn-secondary { --bg-b: transparent; --fg-b: var(--color-snow); --bd-b: var(--color-snow); --fill: var(--color-snow); --fg-h: var(--color-ink); }
+  .on-light .btn-primary { --bg-b: var(--color-red); --fg-b: var(--color-snow); --bd-b: var(--color-red); --fill: var(--color-ink); --fg-h: var(--color-cream); }
+  .on-light .btn-secondary { --bg-b: transparent; --fg-b: var(--color-ink); --bd-b: var(--color-ink); --fill: var(--color-ink); --fg-h: var(--color-cream); }
+  .on-light :focus-visible { outline-color: var(--color-red); }
+  .btn[data-done] { --bg-b: var(--color-pine); --bd-b: var(--color-pine); --fg-b: var(--color-snow); --fill: var(--color-pine); --fg-h: var(--color-snow); }
+
+  /* Word masks for heading reveals (lib/reveals.js). Padding keeps serif tails inside the mask. */
+  .rw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.06em 0.1em; margin: 0 -0.06em -0.1em; }
+  .rw-i { display: inline-block; will-change: transform; }
+
+  /* Chip: filter buttons. */
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+    border: 2px solid var(--color-ink); font: 700 0.9375rem/1 var(--font-ui); cursor: pointer; white-space: nowrap;
+    transition: background-color 160ms, color 160ms, transform 220ms var(--ease-spring);
+  }
+  @media (hover: hover) { .chip:hover { transform: translateY(-2px); } }
+  .chip:active { transform: scale(0.95); }
+  .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-cream); }
+
+  /* Text link: a line draws in under it on hover. */
+  .link { text-decoration: none; position: relative; }
+  .link::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform 320ms var(--ease-soft);
+  }
+  .link:hover::after, .link[aria-current="true"]::after { transform: scaleX(1); transform-origin: left; }
+
+  /* Snow: tiled dots moved by transform (inside dark panels). */
+  .snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .snow::before, .snow::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -100%; height: 200%;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90px 120px, #fff 50%, transparent 51%),
+      radial-gradient(2.5px 2.5px at 160px 60px, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 130px 180px, #fff 50%, transparent 51%);
+    background-size: 200px 200px; opacity: 0.5; animation: snowfall 18s linear infinite; will-change: transform;
+  }
+  .snow::after { background-size: 300px 300px; opacity: 0.3; animation-duration: 30s; }
+
+  /* Advent door: the front swings open on its left hinge; it peeks open on hover. */
+  .door { perspective: 900px; transition: opacity 300ms, transform 400ms var(--ease-spring); }
+  .door-front { transform-origin: left center; backface-visibility: hidden; transition: transform 750ms var(--ease-spring); }
+  @media (hover: hover) { .door:hover .door-front { transform: rotateY(-18deg); } }
+  .door[aria-pressed="true"] .door-front { transform: rotateY(-115deg); }
+  .door[data-dim] { opacity: 0.22; transform: scale(0.94); }
+
+  /* Ticket: round notches cut top and bottom where the stub tears off (at --tear). */
+  .ticket {
+    --notch: 18px;
+    mask:
+      radial-gradient(circle var(--notch) at var(--tear) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at var(--tear) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  }
+  .barcode { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 14px, transparent 14px 16px); }
+
+  /* Accordion: height animates through grid rows. */
+  .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 480ms var(--ease-soft); }
+  .acc-body > div { overflow: hidden; min-height: 0; }
+  [aria-expanded="true"] + .acc-body { grid-template-rows: 1fr; }
+
+  .decor-slot {
+    display: grid; place-items: center; width: 100%; height: 100%; border-radius: 12px;
+    border: 1px dashed currentColor; font: 500 0.6875rem/1.2 ui-monospace, Menlo, monospace; text-align: center; padding: 6px;
+  }
+}
+
+@keyframes snowfall { to { transform: translate3d(-40px, 50%, 0); } }
+@keyframes sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes tick { from { transform: translateY(-80%); } }
+@keyframes twinkle { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: 0.3; scale: 0.6; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .snow { display: none; }
+}

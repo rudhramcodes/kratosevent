@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import { gsap, ScrollTrigger } from '../lib/scroll'
+import { useGsap, MOTION_OK } from '../lib/useGsap'
+import { ACTIVITIES, CATEGORIES } from '../data'
+import Roll from '../components/Roll'
+
+// Door fronts cycle through the poster colours; the numbers on gold are ink, the rest snow.
+const FRONTS = ['bg-red text-snow', 'bg-pine text-snow', 'bg-night text-snow', 'bg-gold text-ink']
+const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]))
+
+// An advent calendar: 21 numbered doors, one for each thing to do. Opening a door shows it.
+// Hovering peeks a door open; the filter dims the doors outside the chosen category.
+export default function Activities() {
+  const [opened, setOpened] = useState(() => new Set())
+  const [cat, setCat] = useState('all')
+
+  const root = useGsap((mm) => {
+    mm.add(MOTION_OK, () => {
+      gsap.set('[data-door]', { autoAlpha: 0, y: 60, rotation: () => gsap.utils.random(-8, 8) })
+      ScrollTrigger.batch('[data-door]', {
+        start: 'top 92%', once: true,
+        onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.9, stagger: 0.05, ease: 'back.out(1.5)' }),
+      })
+    })
+  })
+
+  const toggle = (i) => setOpened((s) => {
+    const next = new Set(s)
+    if (next.has(i)) next.delete(i)
+    else next.add(i)
+    return next
+  })
+
+  const allOpen = opened.size === ACTIVITIES.length
+  // Every door at once, opening one after another like falling dominoes.
+  const openAll = () => {
+    if (allOpen) return setOpened(new Set())
+    ACTIVITIES.forEach((_, i) => setTimeout(() => setOpened((s) => new Set(s).add(i)), i * 45))
+  }
+
+  return (
+    <section id="activities" ref={root} className="relative py-[clamp(88px,12vw,160px)]">
+      <div className="wrap">
+        <div data-head className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
+          <div>
+            <p className="t-label text-red">All three nights</p>
+            <h2 className="t-h2 mt-4">21 doors. <span className="serif block text-red">21 things to do.</span></h2>
+          </div>
+          <div className="flex flex-col gap-4 lg:items-end">
+            <p className="t-lead lg:text-right">Games, a kids zone, magic and Santa's friends run between the shows. Open a door to see what's behind it.</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <p aria-live="polite" className="t-label tabular-nums"><b className="text-red">{opened.size}</b> of 21 opened</p>
+              <button type="button" onClick={openAll} className="btn btn-secondary !min-h-11"><Roll>{allOpen ? 'Close all doors' : 'Open all doors'}</Roll></button>
+            </div>
+          </div>
+        </div>
+
+        <div role="group" aria-label="Show activities for" className="-mx-[var(--gutter)] mt-10 flex gap-2 overflow-x-auto px-[var(--gutter)] pb-2 [scrollbar-width:none]">
+          {CATEGORIES.map((c) => (
+            <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} className="chip">{c.label}</button>
+          ))}
+        </div>
+
+        <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7">
+          {ACTIVITIES.map((a, i) => {
+            const open = opened.has(i)
+            const dim = cat !== 'all' && a.cat !== cat
+            return (
+              <li key={a.name} data-door className="min-w-0">
+                <button type="button" onClick={() => toggle(i)} aria-pressed={open} data-dim={dim || undefined}
+                  aria-label={`Door ${i + 1}: ${open ? `${a.name}. ${a.text}` : 'closed, press to open'}`}
+                  className="door relative block aspect-square w-full sm:aspect-[3/4] cursor-pointer rounded-2xl text-left">
+                  {/* Behind the door */}
+                  <span className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream-2 p-3">
+                    <span className="t-label text-[0.6875rem] text-red">{LABEL[a.cat]}</span>
+                    <span className="mt-auto block text-[clamp(1rem,0.9rem+0.4vw,1.2rem)] font-bold leading-[1.1]">{a.name}</span>
+                    <span className="mt-1.5 line-clamp-4 block text-[0.8125rem] leading-snug text-ink-2">{a.text}</span>
+                  </span>
+                  {/* The door */}
+                  <span className={`door-front absolute inset-0 flex flex-col justify-between rounded-2xl p-3 ${FRONTS[i % 4]}`}>
+                    <span aria-hidden="true" className="flex items-center justify-between text-sm"><span>✶</span><span className="size-2.5 rounded-full border-2 border-current" /></span>
+                    <span className="poster text-[clamp(3.5rem,6vw,5rem)] leading-[0.8]">{String(i + 1).padStart(2, '0')}</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
+  )
+}
