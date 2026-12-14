@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import Nav from './components/Nav'
+import Loader from './components/Loader'
+import { loaded } from './lib/loaded'
 import Hero from './sections/Hero'
-import Marquee from './sections/Marquee'
 import Nights from './sections/Nights'
 import Activities from './sections/Activities'
 import Invite from './sections/Invite'
@@ -13,7 +14,7 @@ import { startReveals } from './lib/reveals'
 
 export default function App() {
   useEffect(() => {
-    const stop = startSmoothScroll()
+    const stop = startSmoothScroll(loaded)
     const stopReveals = startReveals()
 
     // In-page links glide with Lenis instead of jumping.
@@ -41,10 +42,10 @@ export default function App() {
   return (
     <>
       <a href="#invite" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-cream">Skip to the invite</a>
+      <Loader />
       <Nav />
-      <main>
+      <main className="bg-cream">
         <Hero />
-        <Marquee />
         <Nights />
         <Activities />
         <Invite />

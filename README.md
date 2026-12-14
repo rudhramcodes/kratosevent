@@ -1,16 +1,36 @@
-# React + Vite
+# The Christmas Escape
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The invite site for three family nights, 25 to 27 December 2026.
+Built with React, Vite, Tailwind CSS v4, GSAP (ScrollTrigger) and Lenis.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev      # also on your network, so you can open it on a phone
+npm run build
+npm run lint
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Where things live
 
-## React Compiler
+```
+src/
+  main.jsx, App.jsx   page entry; App sets up smooth scroll and the scroll reveals
+  index.css           design tokens (@theme) and the few shared classes
+  sections/           one file per section of the page, top to bottom
+  components/         pieces used inside sections (countdown, hero word, loader, ...)
+  hooks/              useGsap (scoped GSAP setup), useFit (fit a word to its width)
+  lib/                scroll setup, scroll reveals, load signal, calendar and share
+  data/               the event's words and facts (content.js) and image sizes
+public/
+  decor/              cut-out images, made by scripts/optimize-images.py
+  fonts/              Nyght Serif (OFL)
+images-raw/           source PNGs, not served
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Event facts (dates, nights, activities, FAQ) are all in `src/data/content.js`.
+The venue is still `null` there; set it and the site shows it everywhere.
 
-## Expanding the ESLint configuration
+## Before going live
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `SHOW_LOADER` in `src/components/Loader.jsx` is `false` while developing; set it to `true`.
+- The beard and moustache images need a licensed copy without a watermark.

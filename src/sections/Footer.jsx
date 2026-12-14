@@ -1,8 +1,8 @@
 import Decor from '../components/Decor'
 import { gsap } from '../lib/scroll'
-import { useGsap, MOTION_OK } from '../lib/useGsap'
-import { useFit } from '../lib/useFit'
-import { EVENT } from '../data'
+import { useGsap, MOTION_OK } from '../hooks/useGsap'
+import { useFit } from '../hooks/useFit'
+import { EVENT } from '../data/content'
 import Roll from '../components/Roll'
 
 // The last poster: MERRY across the full width, letters rising as the footer comes up,
@@ -37,7 +37,7 @@ export default function Footer() {
       </div>
 
       <div data-word-set className="wrap relative mt-16">
-        <div aria-hidden="true" className="pointer-events-none absolute bottom-[98%] right-0 flex w-[min(16rem,30%)] items-end gap-2">
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-[98%] right-0 flex w-[min(16rem,42%)] items-end gap-2 md:w-[min(16rem,30%)]">
           <Decor data-gift name="stocking" className="w-[30%]" />
           <Decor data-gift name="gingerbread" className="w-[30%]" />
           <Decor data-gift name="bauble" className="w-[30%]" />
@@ -48,7 +48,7 @@ export default function Footer() {
               {[...'Merry'].map((ch, i) => <span key={i} className="inline-block overflow-hidden align-bottom"><span data-letter className="inline-block">{ch}</span></span>)}
             </span>
           </span>
-          <span data-xmas aria-hidden="true" className="serif absolute bottom-[12%] left-[18%] text-[clamp(3rem,13vw,13rem)] leading-none text-gold">Christmas</span>
+          <span data-xmas aria-hidden="true" className="serif absolute bottom-[12%] left-[18%] text-[clamp(3rem,13vw,13rem)] leading-none text-gold [paint-order:stroke_fill] [-webkit-text-stroke:0.08em_var(--color-red)]">Christmas</span>
         </p>
       </div>
 

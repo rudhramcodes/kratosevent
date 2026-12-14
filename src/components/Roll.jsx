@@ -7,7 +7,7 @@ export default function Roll({ children }) {
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {[...text].map((c, i) => (
-          <span key={i} className="btn-c" style={{ '--i': i }}>{c === ' ' ? ' ' : c}</span>
+          <span key={i} className="btn-c" style={{ '--i': i }}>{c === ' ' ? '\u00a0' : c}</span>
         ))}
       </span>
     </span>

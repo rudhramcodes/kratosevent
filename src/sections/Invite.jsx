@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import Decor from '../components/Decor'
 import { gsap } from '../lib/scroll'
-import { useGsap, MOTION_OK } from '../lib/useGsap'
+import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { addToCalendar, shareInvite } from '../lib/invite'
-import { EVENT } from '../data'
+import { EVENT } from '../data/content'
 import Roll from '../components/Roll'
 
 const ENVELOPE = '[grid-area:1/1] w-[min(calc(100vw-2*var(--gutter)),520px)] aspect-[1.56] invisible'

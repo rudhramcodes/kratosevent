@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { gsap, ScrollTrigger } from '../lib/scroll'
-import { useGsap, MOTION_OK } from '../lib/useGsap'
-import { ACTIVITIES, CATEGORIES } from '../data'
+import { useGsap, MOTION_OK } from '../hooks/useGsap'
+import { ACTIVITIES, CATEGORIES } from '../data/content'
 import Roll from '../components/Roll'
 
 // Door fronts cycle through the poster colours; the numbers on gold are ink, the rest snow.
@@ -13,6 +13,8 @@ const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]))
 export default function Activities() {
   const [opened, setOpened] = useState(() => new Set())
   const [cat, setCat] = useState('all')
+  // The door opened last; on phones its full text shows in a note pinned to the bottom of the screen.
+  const [last, setLast] = useState(null)
 
   const root = useGsap((mm) => {
     mm.add(MOTION_OK, () => {
@@ -24,16 +26,21 @@ export default function Activities() {
     })
   })
 
-  const toggle = (i) => setOpened((s) => {
-    const next = new Set(s)
-    if (next.has(i)) next.delete(i)
-    else next.add(i)
-    return next
-  })
+  const toggle = (i) => {
+    const closing = opened.has(i)
+    setOpened((s) => {
+      const next = new Set(s)
+      if (closing) next.delete(i)
+      else next.add(i)
+      return next
+    })
+    setLast(closing ? (l) => (l === i ? null : l) : i)
+  }
 
   const allOpen = opened.size === ACTIVITIES.length
   // Every door at once, opening one after another like falling dominoes.
   const openAll = () => {
+    setLast(null)
     if (allOpen) return setOpened(new Set())
     ACTIVITIES.forEach((_, i) => setTimeout(() => setOpened((s) => new Set(s).add(i)), i * 45))
   }
@@ -41,7 +48,7 @@ export default function Activities() {
   return (
     <section id="activities" ref={root} className="relative py-[clamp(88px,12vw,160px)]">
       <div className="wrap">
-        <div data-head className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
+        <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
           <div>
             <p className="t-label text-red">All three nights</p>
             <h2 className="t-h2 mt-4">21 doors. <span className="serif block text-red">21 things to do.</span></h2>
@@ -61,7 +68,7 @@ export default function Activities() {
           ))}
         </div>
 
-        <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7">
+        <ul className="mt-6 grid grid-cols-3 gap-2 sm:gap-2.5 md:grid-cols-5 lg:grid-cols-7">
           {ACTIVITIES.map((a, i) => {
             const open = opened.has(i)
             const dim = cat !== 'all' && a.cat !== cat
@@ -69,23 +76,33 @@ export default function Activities() {
               <li key={a.name} data-door className="min-w-0">
                 <button type="button" onClick={() => toggle(i)} aria-pressed={open} data-dim={dim || undefined}
                   aria-label={`Door ${i + 1}: ${open ? `${a.name}. ${a.text}` : 'closed, press to open'}`}
-                  className="door relative block aspect-square w-full sm:aspect-[3/4] cursor-pointer rounded-2xl text-left">
+                  className="door relative block aspect-square w-full cursor-pointer rounded-2xl text-left sm:aspect-[3/4]">
                   {/* Behind the door */}
-                  <span className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream-2 p-3">
-                    <span className="t-label text-[0.6875rem] text-red">{LABEL[a.cat]}</span>
-                    <span className="mt-auto block text-[clamp(1rem,0.9rem+0.4vw,1.2rem)] font-bold leading-[1.1]">{a.name}</span>
-                    <span className="mt-1.5 line-clamp-4 block text-[0.8125rem] leading-snug text-ink-2">{a.text}</span>
+                  <span className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream-2 p-2.5 sm:p-3">
+                    <span className="t-label text-[0.625rem] text-red sm:text-[0.6875rem]">{LABEL[a.cat]}</span>
+                    <span className="mt-auto block text-[clamp(0.875rem,0.8rem+0.4vw,1.2rem)] font-bold leading-[1.1]">{a.name}</span>
+                    <span className="mt-1.5 line-clamp-4 max-sm:hidden sm:block text-[0.8125rem] leading-snug text-ink-2">{a.text}</span>
                   </span>
                   {/* The door */}
-                  <span className={`door-front absolute inset-0 flex flex-col justify-between rounded-2xl p-3 ${FRONTS[i % 4]}`}>
+                  <span className={`door-front absolute inset-0 flex flex-col justify-between rounded-2xl p-2.5 sm:p-3 ${FRONTS[i % 4]}`}>
                     <span aria-hidden="true" className="flex items-center justify-between text-sm"><span>✶</span><span className="size-2.5 rounded-full border-2 border-current" /></span>
-                    <span className="poster text-[clamp(3.5rem,6vw,5rem)] leading-[0.8]">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="poster text-[clamp(2.75rem,6vw,5rem)] leading-[0.8]">{String(i + 1).padStart(2, '0')}</span>
                   </span>
                 </button>
               </li>
             )
           })}
         </ul>
+
+        {last !== null && (
+          <div aria-hidden="true" className="sticky bottom-3 z-10 mt-4 flex items-start gap-3 rounded-2xl bg-ink p-4 text-cream sm:hidden">
+            <span className="poster text-[2.5rem] leading-[0.8] text-gold">{String(last + 1).padStart(2, '0')}</span>
+            <span className="min-w-0">
+              <span className="block font-bold leading-tight">{ACTIVITIES[last].name}</span>
+              <span className="mt-0.5 block text-sm leading-snug text-cream/80">{ACTIVITIES[last].text}</span>
+            </span>
+          </div>
+        )}
       </div>
     </section>
   )

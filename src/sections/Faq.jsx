@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ScrollTrigger } from '../lib/scroll'
-import { FAQ } from '../data'
+import { FAQ } from '../data/content'
 
 // One answer open at a time; the height eases open (grid rows 0fr → 1fr, see .acc-body).
 // The plus turns into a cross and its disc fills red.

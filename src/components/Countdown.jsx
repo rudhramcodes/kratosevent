@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { gsap, reducedMotion } from '../lib/scroll'
-import { EVENT } from '../data'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { reducedMotion } from '../lib/scroll'
+import { EVENT } from '../data/content'
+import { loaded } from '../lib/loaded'
 
 const target = new Date(EVENT.start).getTime()
 const pad = (n) => String(n).padStart(2, '0')
@@ -18,10 +19,18 @@ function parts() {
 // A digit is a strip of 0-9 written three times. It rests in the middle copy (index 10-19).
 // Counting down rolls the strip toward the lower copy, then quietly jumps back to the middle,
 // so 0 -> 9 rolls one step like a real odometer. On load it spins one full turn and lands.
+// CSS transitions, not GSAP: they run on the compositor, so a busy main thread can't stutter them.
 const STRIP = Array.from({ length: 30 }, (_, i) => i % 10)
-const at = (idx) => ({ yPercent: (-idx / 30) * 100 })
+const SPIN = 'cubic-bezier(0.87, 0, 0.13, 1)' // expo in-out
+const ROLL = 'cubic-bezier(0.16, 1, 0.3, 1)' // expo out
 
-function Digit({ d, delay }) {
+function move(el, idx, ms = 0, ease = ROLL, delay = 0) {
+  el.style.transition = ms ? `transform ${ms}ms ${ease} ${delay}s` : 'none'
+  el.style.transform = `translate3d(0, ${(-idx / 30) * 100}%, 0)`
+}
+
+// memo: a tick re-renders only the digits that changed (usually just the last one).
+const Digit = memo(function Digit({ d, delay }) {
   const strip = useRef(null)
   const idx = useRef(null)
   useLayoutEffect(() => {
@@ -29,44 +38,58 @@ function Digit({ d, delay }) {
     const el = strip.current
     if (idx.current === null) {
       idx.current = 10 + n
-      if (reducedMotion()) return void gsap.set(el, at(idx.current))
-      gsap.fromTo(el, at(20 + n), { ...at(idx.current), duration: 1.8, delay, ease: 'expo.inOut' })
+      if (reducedMotion()) return move(el, idx.current)
+      move(el, 20 + n)
+      loaded.then(() => {
+        el.getBoundingClientRect() // commit the start position so the spin animates from it
+        move(el, idx.current, 1800, SPIN, delay)
+      })
       return
     }
     const steps = (idx.current - 10 - n + 10) % 10
     if (!steps) return
     idx.current -= steps
-    if (reducedMotion()) return void gsap.set(el, at((idx.current = 10 + n)))
-    gsap.to(el, {
-      ...at(idx.current), duration: 0.9, ease: 'expo.out', overwrite: true,
-      onComplete: () => { if (idx.current < 10) gsap.set(el, at((idx.current += 10))) },
-    })
+    if (reducedMotion()) return move(el, (idx.current = 10 + n))
+    move(el, idx.current, 600)
   }, [d, delay])
+  // Back in the lower copy: jump to the same digit in the middle copy, invisibly.
+  const settle = () => { if (idx.current < 10) move(strip.current, (idx.current += 10)) }
   return (
-    <span className="relative inline-block h-[1.05em] w-[0.53em] overflow-hidden text-center">
-      <span ref={strip} aria-hidden="true" className="block will-change-transform">
+    <span className="relative inline-block h-[1.05em] w-[1ch] overflow-hidden text-center">
+      <span ref={strip} aria-hidden="true" onTransitionEnd={settle} className="block will-change-transform">
         {STRIP.map((n, i) => <span key={i} className="block h-[1.05em]">{n}</span>)}
       </span>
       <span className="sr-only">{d}</span>
     </span>
   )
-}
+})
 
-// Four ticket cells, one per unit.
+// Four equal columns, white on the hero picture. Lining figures so every digit sits on one line.
 export default function Countdown(props) {
   const [units, setUnits] = useState(parts)
+  const box = useRef(null)
+  // Ticks on the whole second, and only while the countdown is on screen and the tab is visible.
   useEffect(() => {
-    const id = setInterval(() => setUnits(parts()), 1000)
-    return () => clearInterval(id)
+    let timer, onScreen = true
+    const tick = () => {
+      clearTimeout(timer)
+      if (!onScreen || document.hidden) return
+      setUnits(parts())
+      timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 5)
+    }
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; tick() })
+    io.observe(box.current)
+    document.addEventListener('visibilitychange', tick)
+    return () => { clearTimeout(timer); io.disconnect(); document.removeEventListener('visibilitychange', tick) }
   }, [])
   return (
-    <div role="timer" aria-label="Time until the first night, 25 December at 7:30 PM" {...props}>
-      <p className="t-label">First night starts in</p>
-      <div className="mt-3 flex gap-2">
+    <div ref={box} role="timer" aria-label="Time until the first night, 25 December at 7:30 PM" {...props}>
+      <p className="text-left text-[0.9375rem] font-medium text-white/80">First night starts in</p>
+      <div className="flex w-full justify-between lg:grid lg:max-w-[26rem] lg:grid-cols-4 lg:gap-2">
         {units.map(([v, label], i) => (
-          <span key={label} className={`flex min-w-[4.25rem] flex-1 flex-col items-center rounded-2xl border-2 px-2 pb-1.5 pt-2.5 sm:flex-none border-ink`}>
-            <b className="poster flex text-[2.25rem] leading-[1.05]">{[...pad(v)].map((d, j) => <Digit key={j} d={d} delay={1.1 + i * 0.12 + j * 0.06} />)}</b>
-            <small className={`mt-0.5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-ink-2`}>{label}</small>
+          <span key={label} className="flex flex-col items-start">
+            <b className="flex text-[2.75rem] font-semibold leading-[1.05] tracking-[-0.02em] lining-nums tabular-nums sm:text-[3.25rem]">{[...pad(v)].map((d, j) => <Digit key={j} d={d} delay={1 + i * 0.12 + j * 0.06} />)}</b>
+            <small className="mt-1 text-[0.875rem] font-medium text-white/80">{label}</small>
           </span>
         ))}
       </div>

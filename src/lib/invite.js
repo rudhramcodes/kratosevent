@@ -1,4 +1,4 @@
-import { EVENT } from '../data'
+import { EVENT } from '../data/content'
 
 // One calendar entry that repeats for the three nights, from 7:30 PM IST (14:00 UTC).
 // shortcut: 3-hour block because the deck gives no end time; set DURATION when it is known.
