@@ -30,7 +30,7 @@ export const NIGHTS = [
     id: 'd3', date: '27 Dec', weekday: 'Sunday', title: 'Headliner Night', tone: '#111a2d', decor: 'reindeer',
     acts: [
       { name: 'Welcome & crowd games', by: 'with Rishabh Singh' },
-      { name: 'Ramji Gulati', by: 'The voice behind "Kala Sha Kala", live' },
+      { name: 'Ramji Gulati', by: 'The voice behind “Kala Sha Kala”, live' },
     ],
   },
 ]

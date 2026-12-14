@@ -35,6 +35,7 @@
   --color-white: #ffffff;
 
   --font-festive: "Bagel Fat One", "Nyght Serif", Georgia, serif;   /* the hero title only (OFL, Google Fonts) */
+  --font-display: "Fraunces", "Nyght Serif", Georgia, serif;          /* soft display serif: the lineup's titles (OFL, Google Fonts) */
   --font-serif: "Nyght Serif", Georgia, serif;
   --font-ui: "Rethink Sans", ui-sans-serif, system-ui, sans-serif;
 
@@ -72,6 +73,9 @@
   .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; text-transform: none; }
   .t-h2 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(2.5rem, 1.3rem + 4.6vw, 6rem); line-height: 0.95; letter-spacing: -0.03em; text-wrap: balance; }
   .t-h2 .serif { line-height: 0.9; }
+  /* Fraunces with its soft, slightly wonky display cut: warm, Christmas-card headings. Its accent line is
+     the same family in italic at 600 (font-semibold italic), not the Nyght italic, which looks thin beside it. */
+  .t-display { font-family: var(--font-display); font-weight: 800; font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.02em; text-wrap: balance; }
   .t-lead { font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem); line-height: 1.45; max-width: 44ch; text-wrap: pretty; }
   .t-label { font: 700 0.875rem/1.3 var(--font-ui); }
 

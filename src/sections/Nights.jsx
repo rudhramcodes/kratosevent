@@ -5,6 +5,8 @@ import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { HOST, NIGHTS } from '../data/content'
 
 const WIDE = '(min-width: 1024px) and (min-height: 600px)'
+// Phones tall enough to hold a whole card get the pinned sideways strip; shorter ones (landscape) keep the swipe rail.
+const PHONE_PIN = '(max-width: 1023px) and (min-height: 540px)'
 
 function NightPanel({ night, i }) {
   const words = night.title.split(' ')
@@ -12,31 +14,38 @@ function NightPanel({ night, i }) {
     <article data-night id={`night-${i}`} style={{ background: night.tone }}
       className="on-dark relative flex shrink-0 overflow-hidden text-snow max-lg:w-[min(86vw,460px)] max-lg:snap-center max-lg:rounded-[28px] lg:h-full lg:w-screen lg:items-center">
       <div className="snow" />
-      <span data-num aria-hidden="true" className="poster pointer-events-none absolute -bottom-[0.12em] left-[-0.04em] select-none text-[min(78vh,62vw)] leading-[0.8] text-transparent [-webkit-text-stroke:2px_rgb(255_248_236/0.22)] max-lg:left-auto max-lg:right-[-0.06em] max-lg:top-[-0.1em] max-lg:bottom-auto max-lg:text-[min(56vw,300px)]">
+      {/* Desktop only: on a phone card it crowds the character and only repeats the date in the label. */}
+      <span data-num aria-hidden="true" className="poster pointer-events-none absolute -bottom-[0.12em] left-[-0.04em] select-none text-[min(78vh,62vw)] leading-[0.8] text-transparent [-webkit-text-stroke:2px_rgb(255_248_236/0.22)] max-lg:hidden">
         {night.date.slice(0, 2)}
       </span>
 
-      <div className="wrap relative grid content-start gap-5 pb-8 pt-6 max-lg:w-[calc(100%-48px)] lg:grid-cols-[0.9fr_1fr] lg:items-center lg:gap-[6vw] lg:p-0">
-        <div data-pic className="relative mx-auto w-[64%] lg:w-[min(100%,52vh)]">
-          <Decor name={night.decor} eager imgClassName="mx-auto h-auto max-h-[30svh] w-auto lg:max-h-[64svh] max-w-full" />
+      {/* Phones: a flex column, so when the rail stretches a card to its tallest neighbour the spare room goes around the character, not under the list. */}
+      <div className="wrap relative flex flex-col gap-4 pb-6 pt-5 max-lg:w-[calc(100%-40px)] lg:grid lg:grid-cols-[0.9fr_1fr] lg:items-center lg:gap-[6vw] lg:p-0">
+        <div data-pic className="relative mx-auto flex w-[62%] items-center justify-center max-lg:flex-1 lg:block lg:w-[min(100%,52vh)]">
+          <Decor name={night.decor} eager imgClassName="mx-auto h-auto max-h-[min(22svh,180px)] w-auto max-w-full lg:max-h-[64svh]" />
         </div>
         <div className="relative z-[1]">
-          <p data-tag className="t-label text-gold">Night 0{i + 1} · {night.weekday} {night.date} · 7:30 PM</p>
-          <h3 className="poster mt-3 text-[clamp(3rem,8vw,8.5rem)] lg:mt-4">
+          <p data-tag className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="t-label rounded-full bg-gold px-3 py-1.5 text-ink">Night 0{i + 1}</span>
+            <span className="t-label text-snow/80">{night.weekday} {night.date} · 7:30 PM</span>
+          </p>
+          <h3 className="t-display mt-3 text-[clamp(3rem,min(7vw,13vh),7.5rem)] leading-[1.02] max-lg:text-[clamp(2.5rem,12vw,3.25rem)] lg:mt-5">
             {words.map((w, n) => (
               <span key={n}>
-                <span className="rw"><span data-word className={`rw-i ${n === words.length - 1 ? 'serif text-gold' : ''}`}>{w}</span></span>{n < words.length - 1 ? ' ' : ''}
+                <span className="rw"><span data-word className={`rw-i ${n === words.length - 1 ? 'font-semibold italic text-gold' : ''}`}>{w}</span></span>{n < words.length - 1 ? ' ' : ''}
               </span>
             ))}
           </h3>
-          <ol className="mt-5 grid gap-1 lg:mt-8">
+          {/* The night's setlist. From lg up it sits in its own tinted card with serif act names; on phones the
+              panel is already the card, so the list goes plain: sans names and quiet details read better at this size. */}
+          <ol className="mt-4 grid lg:mt-7 lg:rounded-[28px] lg:border-2 lg:border-snow/15 lg:bg-snow/[0.05] lg:px-6 lg:py-2">
             {night.acts.map((a, n) => (
-              <li key={a.name} data-act className="relative flex items-baseline gap-4 pt-3">
-                <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] origin-left bg-snow/20" />
-                <span className="t-label w-6 shrink-0 text-snow/70">0{n + 1}</span>
-                <span>
-                  <span className="poster block text-[clamp(1.5rem,2.6vw,2.6rem)] leading-[0.95]">{a.name}</span>
-                  <span className="serif mt-1 block text-[1.2rem] text-gold lg:text-[1.35rem]">{a.by}</span>
+              <li key={a.name} data-act className="relative flex items-start gap-3 py-3 lg:items-center lg:gap-5 lg:py-5">
+                {n > 0 && <span data-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left bg-snow/15 lg:h-[2px]" />}
+                <span aria-hidden="true" className="t-label w-6 shrink-0 pt-[3px] text-gold tabular-nums lg:grid lg:size-12 lg:place-items-center lg:rounded-full lg:border-2 lg:border-gold/60 lg:pt-0">0{n + 1}</span>
+                <span className="min-w-0">
+                  <span className="block text-[1.0625rem] font-bold leading-[1.3] lg:font-serif lg:text-[clamp(1.35rem,2.1vw,2.15rem)] lg:font-semibold lg:leading-none lg:tracking-[-0.025em]">{a.name}</span>
+                  <span className="mt-0.5 block text-pretty text-[0.9375rem] leading-[1.4] text-snow/75 lg:mt-1.5 lg:font-serif lg:text-[1.3rem] lg:italic lg:leading-tight lg:tracking-[-0.02em] lg:text-gold">{a.by}</span>
                 </span>
               </li>
             ))}
@@ -48,9 +57,11 @@ function NightPanel({ night, i }) {
 }
 
 // Three nights on one long sideways strip. Scrolling down slides the strip left; each night's
-// character drifts against it and its title and acts play in. On phones the nights simply stack.
+// character drifts against it and its title and acts play in. Phones get the same idea as a pinned
+// rail of cards that stops on each night; with reduced motion (or a very short screen) it is a swipe rail.
 export default function Nights() {
   const [at, setAt] = useState(0)
+  const [pinned, setPinned] = useState(false)
   // Which card is centred in the phone rail (card width + gap).
   const onRail = (e) => {
     const r = e.currentTarget
@@ -88,7 +99,42 @@ export default function Nights() {
       gsap.to('[data-hint-arrow]', { x: 12, duration: 0.7, ease: 'sine.inOut', yoyo: true, repeat: -1 })
     })
 
-    mm.add(`(not ${WIDE}) and ${MOTION_OK}`, () => {
+    mm.add(`${PHONE_PIN} and ${MOTION_OK}`, () => {
+      const wrap = el.querySelector('[data-rail-wrap]')
+      const rail = el.querySelector('[data-rail]')
+      const cards = [...rail.children]
+      // Rail offset that centres card i on screen; the strip runs from the first card centred to the last.
+      const centre = (i) => rail.clientWidth / 2 - (cards[i].offsetLeft + cards[i].offsetWidth / 2)
+      const last = cards.length - 1
+      gsap.set(rail, { overflow: 'visible' })
+      setPinned(true)
+      const slide = gsap.fromTo(rail, { x: () => centre(0) }, {
+        x: () => centre(last), ease: 'none',
+        scrollTrigger: {
+          // pinSpacing must be explicit: GSAP turns it off by default when the pin's parent is flex (data-track is).
+          trigger: wrap, pin: true, pinSpacing: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
+          // Centred on screen when it fits; if a card is taller than the screen, keep its bottom (the acts) in view.
+          start: () => (wrap.offsetHeight > innerHeight ? 'bottom bottom' : 'center center'),
+          end: () => `+=${(centre(0) - centre(last)) * 1.2}`,
+          // One night at a time: settle on the next card in the scroll direction (no inertia, so a flick can't skip one).
+          snap: { snapTo: 1 / last, inertia: false, duration: { min: 0.25, max: 0.6 }, ease: 'power2.inOut', delay: 0.05 },
+          onUpdate: (self) => setAt(Math.round(self.progress * last)),
+        },
+      })
+      cards.forEach((p, i) => {
+        if (i === 0) {
+          gsap.from(p.querySelector('[data-pic]'), { yPercent: 20, scale: 0.85, rotation: -6, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'top 25%', scrub: true } })
+          enter(p, { trigger: p.querySelector('h3'), start: 'top 85%' })
+          return
+        }
+        // Later nights arrive from the right: the character swings in as its card slides to the centre.
+        gsap.from(p.querySelector('[data-pic]'), { xPercent: 35, scale: 0.8, rotation: 10, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: slide, start: 'left right', end: 'center center', scrub: true } })
+        enter(p, { trigger: p, containerAnimation: slide, start: 'left 70%' })
+      })
+      return () => setPinned(false)
+    })
+
+    mm.add(`(not ${WIDE}) and (not (${PHONE_PIN})) and ${MOTION_OK}`, () => {
       el.querySelectorAll('[data-night]').forEach((p) => {
         gsap.from(p.querySelector('[data-pic]'), { yPercent: 20, scale: 0.85, rotation: -6, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'top 25%', scrub: true } })
         enter(p, { trigger: p.querySelector('h3'), start: 'top 85%' })
@@ -102,20 +148,27 @@ export default function Nights() {
         <div data-intro-panel className="relative flex shrink-0 items-center pb-10 pt-[clamp(72px,14vw,96px)] lg:h-full lg:w-[62vw] lg:py-0">
           <div data-intro className="wrap lg:ml-[var(--gutter)] lg:w-auto lg:pr-16">
             <p className="t-label text-red">The lineup</p>
-            <h2 className="t-h2 mt-4">Three nights. <span className="serif block text-red">Three shows.</span></h2>
+            <h2 className="t-h2 t-display mt-4 text-[clamp(2.75rem,1rem+7vw,6.5rem)] leading-[1]">Three nights. <span className="mt-[0.04em] block font-semibold italic text-red">Three shows.</span></h2>
             <p className="t-lead mt-6">Every night opens at 7:30 PM with your host, <b>{HOST.name}</b>, stand-up comedian and the opening act for Zakir Khan. Then the night's own show takes the stage.</p>
             <p className="t-label mt-10 flex items-center gap-3 max-lg:hidden">Keep scrolling <span data-hint-arrow aria-hidden="true" className="text-xl">→</span></p>
           </div>
         </div>
-        {/* Phones: the nights are cards in a swipe rail. From lg up the rail dissolves into the pinned strip. */}
-        <div onScroll={onRail} className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-[var(--gutter)] pb-2 [scrollbar-width:none] max-lg:scroll-px-[var(--gutter)] lg:contents">
-          {NIGHTS.map((n, i) => <NightPanel key={n.id} night={n} i={i} />)}
-        </div>
-        <div aria-hidden="true" className="wrap mt-5 flex items-center justify-between lg:hidden">
-          <span className="flex gap-1.5">
-            {NIGHTS.map((n, i) => <span key={n.id} className={`h-2 rounded-full transition-all duration-500 ease-[var(--ease-soft)] ${i === at ? 'w-8 bg-red' : 'w-2 bg-ink/25'}`} />)}
-          </span>
-          <span className="t-label text-ink-2">{at < NIGHTS.length - 1 ? `Swipe for night ${at + 2} →` : '← Swipe back'}</span>
+        {/* Phones: the nights are cards in a rail (pinned and scroll-driven, or a swipe rail). From lg up the
+            wrapper and rail dissolve into the pinned strip. */}
+        <div data-rail-wrap className="py-2 lg:contents">
+          <div data-rail onScroll={onRail} className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto px-[var(--gutter)] pb-2 [scrollbar-width:none] max-lg:scroll-px-[var(--gutter)] lg:contents">
+            {NIGHTS.map((n, i) => <NightPanel key={n.id} night={n} i={i} />)}
+          </div>
+          <div aria-hidden="true" className="wrap mt-4 flex items-center justify-between lg:hidden">
+            <span className="flex gap-1.5">
+              {NIGHTS.map((n, i) => <span key={n.id} className={`h-2 rounded-full transition-all duration-500 ease-[var(--ease-soft)] ${i === at ? 'w-8 bg-red' : 'w-2 bg-ink/25'}`} />)}
+            </span>
+            <span className="t-label text-ink-2">
+              {pinned
+                ? (at < NIGHTS.length - 1 ? `Scroll for night ${at + 2} ↓` : 'Keep scrolling ↓')
+                : (at < NIGHTS.length - 1 ? `Swipe for night ${at + 2} →` : '← Swipe back')}
+            </span>
+          </div>
         </div>
       </div>
 
