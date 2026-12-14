@@ -69,13 +69,15 @@ export default function Nights() {
   }
   const root = useGsap((mm, el) => {
     // Each night plays its entrance once it is mostly on screen: label wipes in, title words rise
-    // from their masks, the act rules draw and the acts follow. `at` is the night's own trigger.
+    // from their masks, the act rules draw and the acts follow. `at` is the night's own trigger;
+    // without one the entrance is returned paused, for the phone strip to play itself.
     const enter = (p, at) => {
-      const tl = gsap.timeline({ scrollTrigger: { ...at, toggleActions: 'play none none reverse' }, defaults: { ease: 'expo.out' } })
+      const tl = gsap.timeline({ ...(at ? { scrollTrigger: { ...at, toggleActions: 'play none none reverse' } } : { paused: true }), defaults: { ease: 'expo.out' } })
       tl.from(p.querySelector('[data-tag]'), { clipPath: 'inset(0 100% 0 0)', duration: 1 })
         .from(p.querySelectorAll('[data-word]'), { yPercent: 115, rotate: 6, duration: 1.2, stagger: 0.08 }, 0.1)
         .from(p.querySelectorAll('[data-rule]'), { scaleX: 0, duration: 1.1, stagger: 0.1 }, 0.35)
         .from(p.querySelectorAll('[data-act] > span:not([data-rule])'), { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.06 }, 0.45)
+      return tl
     }
 
     mm.add(`${WIDE} and ${MOTION_OK}`, () => {
@@ -108,29 +110,49 @@ export default function Nights() {
       const last = cards.length - 1
       gsap.set(rail, { overflow: 'visible' })
       setPinned(true)
-      const slide = gsap.fromTo(rail, { x: () => centre(0) }, {
-        x: () => centre(last), ease: 'none',
+
+      // Night 1 plays in as it comes up the page, before the pin.
+      gsap.from(cards[0].querySelector('[data-pic]'), { yPercent: 20, scale: 0.85, rotation: -6, ease: 'none', scrollTrigger: { trigger: cards[0], start: 'top bottom', end: 'top 25%', scrub: true } })
+      enter(cards[0], { trigger: cards[0].querySelector('h3'), start: 'top 85%' })
+      const entrances = cards.map((p, i) => (i ? enter(p, null) : null))
+
+      // One scrubbed timeline with rests built in: night 1 holds, slides out as night 2 slides in, night 2
+      // holds, and so on. Each card stays put for a stretch of scroll, so it is fully readable without snapping
+      // (snap auto-scrolled the page after a tap or a short swipe, which felt like a jump).
+      const HOLD = 0.7
+      let shown = 0
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
         scrollTrigger: {
           // pinSpacing must be explicit: GSAP turns it off by default when the pin's parent is flex (data-track is).
-          trigger: wrap, pin: true, pinSpacing: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
+          trigger: wrap, pin: true, pinSpacing: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1,
           // Centred on screen when it fits; if a card is taller than the screen, keep its bottom (the acts) in view.
           start: () => (wrap.offsetHeight > innerHeight ? 'bottom bottom' : 'center center'),
-          end: () => `+=${(centre(0) - centre(last)) * 1.2}`,
-          // One night at a time: settle on the next card in the scroll direction (no inertia, so a flick can't skip one).
-          snap: { snapTo: 1 / last, inertia: false, duration: { min: 0.25, max: 0.6 }, ease: 'power2.inOut', delay: 0.05 },
-          onUpdate: (self) => setAt(Math.round(self.progress * last)),
+          // About 1.7px of scroll per px of slide, shared out between the slides and the rests.
+          end: () => `+=${(centre(0) - centre(last)) * 1.7}`,
+          onUpdate: () => {
+            // A night counts as arrived once its slide is half done; play (or rewind) its entrance then.
+            const t = tl.time()
+            const now = cards.reduce((n, _, i) => (i && t >= tl.labels[`in${i}`] + 0.5 ? i : n), 0)
+            if (now === shown) return
+            for (let i = shown + 1; i <= now; i++) entrances[i].play()
+            for (let i = shown; i > now; i--) entrances[i].reverse()
+            shown = now
+            setAt(now)
+          },
         },
       })
-      cards.forEach((p, i) => {
-        if (i === 0) {
-          gsap.from(p.querySelector('[data-pic]'), { yPercent: 20, scale: 0.85, rotation: -6, ease: 'none', scrollTrigger: { trigger: p, start: 'top bottom', end: 'top 25%', scrub: true } })
-          enter(p, { trigger: p.querySelector('h3'), start: 'top 85%' })
-          return
-        }
-        // Later nights arrive from the right: the character swings in as its card slides to the centre.
-        gsap.from(p.querySelector('[data-pic]'), { xPercent: 35, scale: 0.8, rotation: 10, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: slide, start: 'left right', end: 'center center', scrub: true } })
-        enter(p, { trigger: p, containerAnimation: slide, start: 'left 70%' })
-      })
+      tl.to({}, { duration: HOLD * 0.4 })
+      for (let i = 1; i <= last; i++) {
+        const move = { x: () => centre(i), duration: 1, ease: 'power1.inOut' }
+        tl.addLabel(`in${i}`)
+        // The first slide is a fromTo, so night 1 is centred from the start (a fromTo renders immediately).
+        if (i === 1) tl.fromTo(rail, { x: () => centre(0) }, move, 'in1')
+        else tl.to(rail, move, `in${i}`)
+        // The character swings in as its card slides to the centre.
+        tl.from(cards[i].querySelector('[data-pic]'), { xPercent: 35, scale: 0.8, rotation: 10, duration: 1, ease: 'power2.out' }, `in${i}`)
+          .to({}, { duration: i === last ? HOLD * 0.5 : HOLD })
+      }
       return () => setPinned(false)
     })
 
