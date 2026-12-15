@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Decor from '../components/Decor'
 import Roll from '../components/Roll'
 import { gsap, ScrollTrigger, scrollToId } from '../lib/scroll'
@@ -8,13 +8,39 @@ import { EVENT, HOST, NIGHTS } from '../data/content'
 
 // Unsplash photos are cropped and sized by their server (w, h, fit=crop), so each card loads only what it shows.
 const sized = (src, w, h) => `${src}?w=${w}&h=${h}&fit=crop&crop=entropy&auto=format&q=70`
+// A local photo ('/images/x.avif') loads one of its sized copies in public/images/sized/ (made by
+// scripts/size-photos.py): the originals are up to 15 megapixels, far more than a card shows, and slow to decode on phones.
+const WIDTHS = [640, 1200] // must match WIDTHS in scripts/size-photos.py
+const CARD_SIZES = '(min-width: 1024px) 560px, calc(100vw - 100px)'
+function photoProps(src, ratio, sizes = CARD_SIZES) {
+  if (src.startsWith('https://images.unsplash.com/')) {
+    return { src: sized(src, 700, Math.round(700 * ratio)), srcSet: [400, 700, 1100].map((w) => `${sized(src, w, Math.round(w * ratio))} ${w}w`).join(', '), sizes }
+  }
+  const name = src.match(/^\/images\/([^/]+)\.\w+$/)?.[1]
+  if (!name) return { src }
+  const at = (w) => `/images/sized/${name}-${w}.avif`
+  return { src: at(WIDTHS[0]), srcSet: WIDTHS.map((w) => `${at(w)} ${w}w`).join(', '), sizes }
+}
+const cardRatio = (act) => (act.featured ? 1.25 : 11 / 16)
+
+// Only the chosen night's cards are on the page, so the other nights' photos would start loading on the tap.
+// Once the lineup comes near, fetch them all in the background (same srcset and sizes, so the browser picks the
+// same file and the tap finds it cached).
+function preloadPhotos() {
+  for (const night of NIGHTS) {
+    for (const act of night.acts) {
+      if (!act.img) continue
+      const { src, srcSet, sizes } = photoProps(act.img, cardRatio(act))
+      const im = new Image()
+      if (srcSet) { im.sizes = sizes; im.srcset = srcSet }
+      im.src = src
+    }
+  }
+}
+
 // pos: object-position for a local photo (the Unsplash ones are already cropped to the card by their server).
-function Photo({ src, big, pos }) {
-  const ratio = big ? 1.25 : 11 / 16
-  const props = src.startsWith('https://images.unsplash.com/')
-    ? { src: sized(src, 700, Math.round(700 * ratio)), srcSet: [400, 700, 1100].map((w) => `${sized(src, w, Math.round(w * ratio))} ${w}w`).join(', '), sizes: '(min-width: 1024px) 560px, calc(100vw - 100px)' }
-    : { src }
-  return <img {...props} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} style={pos ? { objectPosition: pos } : undefined} className="absolute inset-0 size-full object-cover" />
+function Photo({ src, ratio, pos }) {
+  return <img {...photoProps(src, ratio)} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} style={pos ? { objectPosition: pos } : undefined} className="absolute inset-0 size-full object-cover" />
 }
 
 // One act: a photo filling the whole card, its bottom blurred out under the caption.
@@ -24,7 +50,7 @@ function ActCard({ act, night, i }) {
   return (
     <article className={`relative isolate overflow-hidden rounded-[28px] text-snow ${big ? 'aspect-[4/5]' : 'aspect-[5/4] sm:aspect-[16/11]'}`} style={{ background: night.tone }}>
       {act.img ? (
-        <Photo src={act.img} big={big} pos={act.pos} />
+        <Photo src={act.img} ratio={cardRatio(act)} pos={act.pos} />
       ) : (
         <>
           <div className="snow" />
@@ -141,6 +167,15 @@ export default function Nights() {
     })
   })
 
+  // Fetch every night's photos in the background once the lineup is about a screen away (see preloadPhotos).
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { preloadPhotos(); io.disconnect() }
+    }, { rootMargin: '1000px 0px' })
+    io.observe(root.current)
+    return () => io.disconnect()
+  }, [root])
+
   // Switching nights: the new acts rise in, and the page re-measures (nights differ in height,
   // and the sections below pin on scroll).
   useLayoutEffect(() => {
@@ -185,7 +220,7 @@ export default function Nights() {
         <div data-host className="flex overflow-hidden rounded-[24px] bg-snow/[0.06] ring-1 ring-inset ring-snow/10">
           <div className="relative aspect-[2/3] w-[104px] shrink-0 bg-pine sm:w-[120px]">
             {HOST.img
-              ? <img src={HOST.img} alt="" style={HOST.pos ? { objectPosition: HOST.pos } : undefined} className="absolute inset-0 size-full object-cover" />
+              ? <img {...photoProps(HOST.img, 1.5, '120px')} alt="" decoding="async" style={HOST.pos ? { objectPosition: HOST.pos } : undefined} className="absolute inset-0 size-full object-cover" />
               : <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-night text-[1.5rem] font-bold text-pop">RS</span>}
           </div>
           <div className="min-w-0 self-center px-4 py-4 sm:px-5">

@@ -64,7 +64,9 @@ const Digit = memo(function Digit({ d, delay }) {
   )
 })
 
-// Four equal columns, white on the hero picture. Lining figures so every digit sits on one line.
+// Four equal columns, white on the hero picture. The numbers are in Unbounded, the lineup's display face; each digit
+// box is 1ch wide, so it follows the font. Lining figures so every digit sits on one line.
+// The two digits overlap by 0.07em: Unbounded's "1" is narrow, so in a full 1ch box "10" looked gapped.
 export default function Countdown(props) {
   const [units, setUnits] = useState(parts)
   const box = useRef(null)
@@ -85,10 +87,11 @@ export default function Countdown(props) {
   return (
     <div ref={box} role="timer" aria-label="Time until the first night, 25 December at 7 PM" {...props}>
       <p className="text-left text-[0.9375rem] font-medium text-white/80">First night starts in</p>
-      <div className="flex w-full justify-between lg:grid lg:max-w-[26rem] lg:grid-cols-4 lg:gap-2">
+      {/* gap-x keeps the groups apart on narrow phones (justify-between alone let them touch and read as one number). */}
+      <div className="flex w-full justify-between gap-x-3 lg:grid lg:max-w-[28rem] lg:grid-cols-4 lg:gap-4">
         {units.map(([v, label], i) => (
-          <span key={label} className="flex flex-col items-start">
-            <b className="flex text-[2.75rem] font-semibold leading-[1.05] tracking-[-0.02em] lining-nums tabular-nums sm:text-[3.25rem]">{[...pad(v)].map((d, j) => <Digit key={j} d={d} delay={1 + i * 0.12 + j * 0.06} />)}</b>
+          <span key={label} className="flex flex-col items-center lg:justify-self-start">
+            <b className="flex font-night text-[min(2.5rem,10vw)] font-bold [&>span+span]:-ml-[0.07em] leading-[1.05] tracking-[-0.02em] lining-nums tabular-nums sm:text-[3rem]">{[...pad(v)].map((d, j) => <Digit key={j} d={d} delay={1 + i * 0.12 + j * 0.06} />)}</b>
             <small className="mt-1 text-[0.875rem] font-medium text-white/80">{label}</small>
           </span>
         ))}
