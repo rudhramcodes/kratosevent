@@ -7,7 +7,8 @@
 /* The Christmas Escape — "Gig poster" system.
    A festive flyer: cream paper, holly red, pine, midnight and gold as flat blocks of colour,
    big serif headings (Nyght Serif, its italic as the accent voice) over a clear sans (Rethink Sans).
-   Rules: flat. Solid colours only; no glass, blur, shadows, glows or gradients on the interface. */
+   Rules: flat. Solid colours only; no glass, blur, shadows, glows or gradients on the interface.
+   One exception: the lineup's photo cards (.frost) blur the bottom of the photo so the caption stays readable. */
 @theme {
   --color-cream: #f3ead8;        /* page ground */
   --color-cream-2: #e8dcc4;      /* step: panels, door insides */
@@ -35,7 +36,6 @@
   --color-white: #ffffff;
 
   --font-festive: "Bagel Fat One", "Nyght Serif", Georgia, serif;   /* the hero title only (OFL, Google Fonts) */
-  --font-display: "Fraunces", "Nyght Serif", Georgia, serif;          /* soft display serif: the lineup's titles (OFL, Google Fonts) */
   --font-serif: "Nyght Serif", Georgia, serif;
   --font-ui: "Rethink Sans", ui-sans-serif, system-ui, sans-serif;
 
@@ -73,9 +73,6 @@
   .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; text-transform: none; }
   .t-h2 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(2.5rem, 1.3rem + 4.6vw, 6rem); line-height: 0.95; letter-spacing: -0.03em; text-wrap: balance; }
   .t-h2 .serif { line-height: 0.9; }
-  /* Fraunces with its soft, slightly wonky display cut: warm, Christmas-card headings. Its accent line is
-     the same family in italic at 600 (font-semibold italic), not the Nyght italic, which looks thin beside it. */
-  .t-display { font-family: var(--font-display); font-weight: 800; font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -0.02em; text-wrap: balance; }
   .t-lead { font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem); line-height: 1.45; max-width: 44ch; text-wrap: pretty; }
   .t-label { font: 700 0.875rem/1.3 var(--font-ui); }
 
@@ -173,6 +170,15 @@
   }
   .barcode { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 14px, transparent 14px 16px); }
 
+  /* Lineup photo card: the bottom of the picture blurs out under the caption. The blur fades in from
+     the top (mask), and a dark wash under it keeps white text readable on any photo. */
+  .frost {
+    position: absolute; inset: auto 0 0; height: 68%; pointer-events: none;
+    -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15);
+    -webkit-mask-image: linear-gradient(to top, #000 52%, transparent); mask-image: linear-gradient(to top, #000 52%, transparent);
+    background: linear-gradient(to top, rgb(8 7 6 / 0.7), rgb(8 7 6 / 0.35) 60%, transparent);
+  }
+
   /* Accordion: height animates through grid rows. */
   .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 480ms var(--ease-soft); }
   .acc-body > div { overflow: hidden; min-height: 0; }
@@ -188,4 +194,5 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .snow { display: none; }
+  [data-fit], [data-fit] * { transition: none !important; }
 }

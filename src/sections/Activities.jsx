@@ -54,7 +54,7 @@ export default function Activities() {
             <h2 className="t-h2 mt-4">21 doors. <span className="serif block text-red">21 things to do.</span></h2>
           </div>
           <div className="flex flex-col gap-4 lg:items-end">
-            <p className="t-lead lg:text-right">Games, a kids zone, magic and Santa's friends run between the shows. Open a door to see what's behind it.</p>
+            <p className="t-lead lg:text-right">Games, a kids zone, magic and Santa's friends run between the shows. Open a door for the details.</p>
             <div className="flex flex-wrap items-center gap-4">
               <p aria-live="polite" className="t-label tabular-nums"><b className="text-red">{opened.size}</b> of 21 opened</p>
               <button type="button" onClick={openAll} className="btn btn-secondary !min-h-11"><Roll>{allOpen ? 'Close all doors' : 'Open all doors'}</Roll></button>
@@ -75,7 +75,7 @@ export default function Activities() {
             return (
               <li key={a.name} data-door className="min-w-0">
                 <button type="button" onClick={() => toggle(i)} aria-pressed={open} data-dim={dim || undefined}
-                  aria-label={`Door ${i + 1}: ${open ? `${a.name}. ${a.text}` : 'closed, press to open'}`}
+                  aria-label={`Door ${i + 1}: ${a.name}${open ? `. ${a.text}` : ''}`}
                   className="door relative block aspect-square w-full cursor-pointer rounded-2xl text-left sm:aspect-[3/4]">
                   {/* Behind the door */}
                   <span className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream-2 p-2.5 sm:p-3">
@@ -86,7 +86,10 @@ export default function Activities() {
                   {/* The door */}
                   <span className={`door-front absolute inset-0 flex flex-col justify-between rounded-2xl p-2.5 sm:p-3 ${FRONTS[i % 4]}`}>
                     <span aria-hidden="true" className="flex items-center justify-between text-sm"><span>✶</span><span className="size-2.5 rounded-full border-2 border-current" /></span>
-                    <span className="poster text-[clamp(2.75rem,6vw,5rem)] leading-[0.8]">{String(i + 1).padStart(2, '0')}</span>
+                    <span>
+                      <span className="poster block text-[clamp(2.25rem,5vw,4.5rem)] leading-[0.8]">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="mt-1.5 line-clamp-2 block text-[0.75rem] font-bold leading-tight sm:text-[0.8125rem]">{a.name}</span>
+                    </span>
                   </span>
                 </button>
               </li>

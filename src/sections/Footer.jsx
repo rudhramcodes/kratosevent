@@ -4,6 +4,7 @@ import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { useFit } from '../hooks/useFit'
 import { EVENT } from '../data/content'
 import Roll from '../components/Roll'
+import { addToCalendar, shareInvite } from '../lib/invite'
 
 // The last poster: MERRY across the full width, letters rising as the footer comes up,
 // "Christmas" written in over it and the gifts popping up beside.
@@ -22,21 +23,24 @@ export default function Footer() {
     <footer id="contact" ref={root} data-open className="on-dark overflow-hidden bg-red pt-[clamp(88px,10vw,140px)] text-snow">
       <div className="wrap flex flex-wrap items-end justify-between gap-8">
         <div>
-          <p className="t-label text-gold">See you there</p>
+          <p className="t-label text-snow">See you there</p>
           <h2 className="t-h2 mt-4 max-w-[12ch]">One night, <span className="serif text-gold">or all three.</span></h2>
           <p className="mt-4 font-semibold">{EVENT.dates} · {EVENT.time}</p>
         </div>
         <div className="flex flex-col items-start gap-6 sm:items-end">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
             {[['nights', 'Nights'], ['activities', 'Doors'], ['faq', 'FAQ'], ['top', 'Back to top ↑']].map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="link inline-flex min-h-11 items-center font-semibold">{label}</a>
+              <a key={id} href={`#${id}`} className="link inline-flex min-h-11 min-w-11 items-center justify-center font-semibold">{label}</a>
             ))}
           </nav>
-          <a href="#invite" className="btn btn-primary max-sm:w-full"><Roll>Open your invite</Roll> <span className="arrow" aria-hidden="true">→</span></a>
+          <div className="grid w-full gap-2 sm:flex sm:w-auto sm:justify-end">
+            <button type="button" onClick={() => addToCalendar()} className="btn btn-primary"><Roll>Add to calendar</Roll></button>
+            <button type="button" onClick={shareInvite} className="btn btn-secondary"><Roll>Share</Roll></button>
+          </div>
         </div>
       </div>
 
-      <div data-word-set className="wrap relative mt-16">
+      <div data-word-set className="wrap relative mt-28 sm:mt-16">
         <div aria-hidden="true" className="pointer-events-none absolute bottom-[98%] right-0 flex w-[min(16rem,42%)] items-end gap-2 md:w-[min(16rem,30%)]">
           <Decor data-gift name="stocking" className="w-[30%]" />
           <Decor data-gift name="gingerbread" className="w-[30%]" />

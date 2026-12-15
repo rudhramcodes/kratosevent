@@ -10,7 +10,7 @@ export default function Faq() {
     <section id="faq" data-open className="bg-cream-2 py-[clamp(88px,12vw,160px)]">
       <div className="wrap grid gap-10 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-4">
-          <p className="t-label text-red">Good to know</p>
+          <p className="t-label text-red-700">Good to know</p>
           <h2 className="t-h2 mt-4">Ask <span className="serif text-red">away.</span></h2>
           <p className="mt-4 text-ink-2">Anything else? Ask whoever sent you this invite.</p>
         </div>

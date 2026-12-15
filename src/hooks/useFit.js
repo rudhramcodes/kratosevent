@@ -7,6 +7,9 @@ export function useFit() {
   const ref = useRef(null)
   useLayoutEffect(() => {
     const el = ref.current
+    // data-fit opts the word out of the reduced-motion rule's 1 ms transitions (index.css): with them the letters'
+    // font size was still the old one when measured below, and the word blew up to thousands of pixels.
+    el.dataset.fit = ''
     const fit = () => {
       const w = el.parentElement.clientWidth
       el.style.fontSize = '100px'

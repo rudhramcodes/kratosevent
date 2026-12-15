@@ -80,7 +80,7 @@ export default function Hero() {
 
         {/* The lead line sits with the countdown at the foot, on the right like Escape; on phones both stand on the darkened snow. */}
         <div className="flex flex-col gap-6 max-lg:items-center max-lg:text-center lg:col-start-1 lg:row-start-2 lg:self-start">
-          <p data-rise className="max-w-[22ch] self-end text-right text-[clamp(1.625rem,1.3rem+1vw,2.25rem)] leading-[1.25] text-pretty text-white">Live music, magic, games and Santa himself, for the whole family.</p>
+          <p data-rise className="max-w-[22ch] self-end text-right max-lg:self-center max-lg:text-center text-[clamp(1.625rem,1.3rem+1vw,2.25rem)] leading-[1.25] text-pretty text-white">Live music, magic, games and Santa himself, for the whole family.</p>
           <Countdown data-rise className="flex w-full flex-col gap-3" />
         </div>
       </div>

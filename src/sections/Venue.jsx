@@ -3,6 +3,7 @@ import { gsap } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { EVENT } from '../data/content'
 import Roll from '../components/Roll'
+import { addToCalendar } from '../lib/invite'
 
 const ROWS = [
   ['Dates', 'Fri 25 – Sun 27 December 2026'],
@@ -32,7 +33,7 @@ export default function Venue() {
         <div data-ticket className="group mt-12 flex max-md:flex-col">
           <div className="ticket relative flex-1 overflow-hidden rounded-[28px] bg-red p-6 text-snow [--tear:100%] md:p-10 max-md:[--tear:50%] max-md:[mask:none]">
             <Decor name="star" className="absolute -right-6 -top-8 w-32 animate-[spin_24s_linear_infinite] md:w-44" />
-            <p className="t-label text-gold">Admit one family · Invite only</p>
+            <p className="t-label text-snow">Admit one family · Invite only</p>
             <p className="poster mt-4 text-[clamp(3.5rem,1rem+8vw,8.5rem)]">25—27 <span className="serif text-gold">Dec</span></p>
             <dl className="mt-6 grid grid-cols-2 gap-x-5 md:mt-8 md:gap-x-10">
               {ROWS.map(([k, v]) => (
@@ -49,7 +50,7 @@ export default function Venue() {
               <p className="poster text-[3.5rem] md:text-[4.5rem]">2026</p>
             </div>
             <div className="barcode mb-2 h-12 w-full text-ink md:mb-0 md:h-16" aria-hidden="true" />
-            <a href="#invite" className="btn btn-primary on-light col-span-2 w-full"><Roll>Save the dates</Roll> <span className="arrow" aria-hidden="true">→</span></a>
+            <button type="button" onClick={() => addToCalendar()} className="btn btn-primary on-light col-span-2 w-full"><Roll>Save the dates</Roll></button>
           </div>
         </div>
       </div>

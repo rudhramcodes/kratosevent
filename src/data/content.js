@@ -7,30 +7,40 @@ export const EVENT = {
   venue: null, // TODO: venue not confirmed yet. Set it here and the site shows it everywhere.
 }
 
-export const HOST = { name: 'Rishabh Singh' }
+// img: a photo in public/photos/ (e.g. '/photos/rishabh.jpg'). Until it is set, the strip shows initials.
+export const HOST = { name: 'Rishabh Singh', role: 'Stand-up comedian, opening act for Zakir Khan', img: null }
 
+// An Unsplash photo by its id (the part after "photo-" in its images.unsplash.com address).
+const U = (id) => `https://images.unsplash.com/photo-${id}`
+
+// Each act is one card on the night's timeline.
+// time: shown on the timeline (only the 7:30 PM opening is confirmed; add the rest when known).
+// img: the act's photo. For now these are mood photos from Unsplash (free to use, loaded from images.unsplash.com);
+// swap each for the real performer's photo, e.g. '/photos/dj-vyas.jpg'. With img: null the card shows the night's colour and `decor`.
+// Keep faces in the top half of a photo: the bottom third sits under the blurred caption.
+// featured: the night's main act gets the tall card. badge: the small white pill on the card.
 export const NIGHTS = [
   {
     id: 'd1', date: '25 Dec', weekday: 'Friday', title: 'DJ Night', tone: '#123f2f', decor: 'santa-dj',
     acts: [
-      { name: 'Welcome & crowd games', by: 'with Rishabh Singh' },
-      { name: 'DJ Vyas & S Kumar', by: 'Bollywood, rock and fusion, live' },
-      { name: 'Magic Show', by: 'On the main stage' },
+      { name: 'Welcome & crowd games', by: 'with Rishabh Singh', kind: 'With your host', time: '7:30 PM', badge: 'Opening', decor: 'bells', img: U('1580188928585-0ef5c1a5c4dd') },
+      { name: 'DJ Vyas & S Kumar', by: 'Bollywood, rock and fusion, live', kind: 'Live DJ set', featured: true, badge: 'Headliner', decor: 'santa-dj', img: U('1470225620780-dba8ba36b745') },
+      { name: 'Magic Show', by: 'On the main stage', kind: 'Magic', decor: 'star', img: U('1760814531987-4dade60826eb') },
     ],
   },
   {
     id: 'd2', date: '26 Dec', weekday: 'Saturday', title: 'Live Band Night', tone: '#6e1714', decor: 'elf',
     acts: [
-      { name: 'Welcome & costume parade', by: 'with Rishabh Singh and the crowd' },
-      { name: 'Hairat Live', by: 'Live band performance' },
-      { name: 'Joker Show', by: 'For the kids, and the grown-ups' },
+      { name: 'Welcome & costume parade', by: 'with Rishabh Singh and the crowd', kind: 'With your host', time: '7:30 PM', badge: 'Opening', decor: 'hat', img: U('1766086893303-1494a76d1980') },
+      { name: 'Hairat Live', by: 'Live band performance', kind: 'Live band', featured: true, badge: 'Headliner', decor: 'elf', img: U('1524368535928-5b5e00ddc76b') },
+      { name: 'Joker Show', by: 'For the kids, and the grown-ups', kind: 'Family show', decor: 'bauble', img: U('1622445867515-8bbd673c85d7') },
     ],
   },
   {
     id: 'd3', date: '27 Dec', weekday: 'Sunday', title: 'Headliner Night', tone: '#111a2d', decor: 'reindeer',
     acts: [
-      { name: 'Welcome & crowd games', by: 'with Rishabh Singh' },
-      { name: 'Ramji Gulati', by: 'The voice behind “Kala Sha Kala”, live' },
+      { name: 'Welcome & crowd games', by: 'with Rishabh Singh', kind: 'With your host', time: '7:30 PM', badge: 'Opening', decor: 'gingerbread', img: U('1648808678096-18f488fd6858') },
+      { name: 'Ramji Gulati', by: 'The voice behind “Kala Sha Kala”, live', kind: 'Live concert', featured: true, badge: 'Headliner', decor: 'reindeer', img: U('1470229722913-7c0e2dbbafd3') },
     ],
   },
 ]
