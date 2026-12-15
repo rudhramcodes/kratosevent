@@ -3,6 +3,7 @@ export const EVENT = {
   name: 'The Christmas Escape',
   dates: '25, 26 & 27 December 2026',
   time: '7 PM to 11 PM',
+  ends: '11:00 PM', // the last point on each night's timeline
   start: '2026-12-25T19:00:00+05:30',
   venue: 'Kratos Club',
   entry: '₹100 for all three days, non-refundable',

@@ -193,6 +193,11 @@
 
 }
 
+/* Lineup timeline: a dot lights up as the drawn line reaches it (Nights.jsx). Outside the layers so it wins over the
+   dot's own colour utilities. A state change, so a short strong ease-out. */
+[data-dot] { transition: background-color 300ms cubic-bezier(0.23, 1, 0.32, 1), border-color 300ms cubic-bezier(0.23, 1, 0.32, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-dot].is-lit { background-color: var(--color-pop); border-color: var(--color-pop); transform: scale(1.15); }
+
 @keyframes snowfall { to { transform: translate3d(0, 200px, 0); } }
 @keyframes snowfall-far { to { transform: translate3d(0, 300px, 0); } }
 @keyframes sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }

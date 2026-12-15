@@ -62,20 +62,56 @@ function ActCard({ act, night, i }) {
 }
 
 // The night's acts on a timeline: time and a dot on the left, the act's card on the right.
+const STEP = 'grid grid-cols-[56px_minmax(0,1fr)] gap-2 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-4'
+
+// The night ends on the timeline too: the rail runs past the last act to 11 PM, so it closes instead of stopping short.
+// Scrolling down the night draws a red line over the grey rail, 1:1 with the scroll (transform only), and each dot
+// lights up as the line reaches it: where you are in the night. Reduced motion: the line is drawn and the dots lit.
+// The line and the dots light at the same height on screen (70%), so they stay in step. Scroll positions are worked
+// out from where the dots sit at rest: the cards slide in from 48px lower, which would throw measured triggers off.
 function Timeline({ night, i }) {
-  const last = night.acts.length - 1
+  const rail = useGsap((mm, el) => {
+    const dots = [...el.querySelectorAll('[data-dot]')]
+    const fill = el.querySelector('[data-rail-fill]')
+    // A dot's centre within the list, at rest: offsetTop ignores the cards' entrance transforms. It is summed up to the
+    // list because a card row becomes the offsetParent while it is transformed.
+    const centre = (d) => { let y = d.offsetHeight / 2; for (let n = d; n && n !== el; n = n.offsetParent) y += n.offsetTop; return y }
+    const place = () => { fill.style.top = `${centre(dots[0])}px`; fill.style.height = `${centre(dots.at(-1)) - centre(dots[0])}px` }
+    place()
+    ScrollTrigger.addEventListener('refreshInit', place)
+    const at = (d) => () => el.getBoundingClientRect().top + scrollY + centre(d) - innerHeight * 0.7
+    mm.add(MOTION_OK, () => {
+      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { start: at(dots[0]), end: at(dots.at(-1)), scrub: true } })
+      dots.forEach((d) => ScrollTrigger.create({ start: at(d), end: 'max', toggleClass: { targets: d, className: 'is-lit' } }))
+    })
+    mm.add('(prefers-reduced-motion: reduce)', () => {
+      dots.forEach((d) => d.classList.add('is-lit'))
+      return () => dots.forEach((d) => d.classList.remove('is-lit'))
+    })
+    return () => ScrollTrigger.removeEventListener('refreshInit', place)
+  })
   return (
-    <ol className="mt-6">
-      {night.acts.map((act, n) => (
-        <li key={act.name} data-act className="grid grid-cols-[56px_minmax(0,1fr)] gap-2 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-4">
+    <ol ref={rail} className="relative mt-6">
+      {/* The drawn line, in the rail column's middle; its top and height are set from the dots (see place above). */}
+      <span aria-hidden="true" data-rail-fill className="pointer-events-none absolute left-[27px] top-0 w-[2px] origin-top rounded-full bg-pop sm:left-[35px]" />
+      {night.acts.map((act) => (
+        <li key={act.name} data-act className={STEP}>
           <div aria-hidden={!act.time} className="flex flex-col items-center pt-1">
-            <span className="whitespace-nowrap text-[0.8125rem] font-bold tabular-nums text-snow">{act.time ?? 'Then'}</span>
-            <span className={`mt-2 shrink-0 rounded-full ${act.featured ? 'size-4 bg-red ring-4 ring-red/20' : 'size-3 border-2 border-red bg-night'}`} />
-            {n < last && <span className="mt-2 w-[2px] flex-1 rounded-full bg-snow/15" />}
+            {act.time && <span className="mb-2 whitespace-nowrap text-[0.8125rem] font-bold tabular-nums text-snow">{act.time}</span>}
+            <span data-dot className={`relative z-[1] shrink-0 rounded-full ${act.featured ? 'size-4 bg-red ring-4 ring-red/20' : 'size-3 border-2 border-red bg-night'}`} />
+            <span className="mt-2 w-[2px] flex-1 rounded-full bg-snow/15" />
           </div>
-          <div className={n < last ? 'pb-5' : ''}><ActCard act={act} night={night} i={i} /></div>
+          <div className="pb-5"><ActCard act={act} night={night} i={i} /></div>
         </li>
       ))}
+      <li data-act className={STEP}>
+        {/* The rail runs on into a closing dot; the time sits with its label (too wide for the time column). */}
+        <div aria-hidden="true" className="flex flex-col items-center">
+          <span className="h-2 w-[2px] rounded-full bg-snow/15" />
+          <span data-dot className="relative z-[1] size-3 shrink-0 rounded-full bg-snow/40" />
+        </div>
+        <p className="pt-[5px] text-[0.9375rem] leading-tight text-snow/70"><b className="font-bold tabular-nums text-snow">{EVENT.ends}</b> · Night ends</p>
+      </li>
     </ol>
   )
 }
@@ -193,7 +229,7 @@ export default function Nights() {
           </div>
           <Timeline key={night.id} night={night} i={at} />
           <div className="mt-8 pl-[64px] sm:pl-[88px]">
-            <button type="button" onClick={() => addToCalendar(at)} className="btn btn-secondary w-full sm:w-auto">
+            <button type="button" onClick={() => addToCalendar(at)} className="btn btn-secondary w-full [--fill:var(--color-red)] [--fg-h:var(--color-snow)] sm:w-auto">
               <span aria-hidden="true" className="text-lg leading-none">＋</span>
               <Roll>{`Add ${night.date} to calendar`}</Roll>
             </button>
