@@ -4,23 +4,11 @@ import Roll from '../components/Roll'
 import { gsap, ScrollTrigger, scrollToId } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { addToCalendar } from '../lib/invite'
+import { photoProps } from '../lib/photos'
 import { EVENT, HOST, NIGHTS } from '../data/content'
 
-// Unsplash photos are cropped and sized by their server (w, h, fit=crop), so each card loads only what it shows.
-const sized = (src, w, h) => `${src}?w=${w}&h=${h}&fit=crop&crop=entropy&auto=format&q=70`
-// A local photo ('/images/x.avif') loads one of its sized copies in public/images/sized/ (made by
-// scripts/size-photos.py): the originals are up to 15 megapixels, far more than a card shows, and slow to decode on phones.
-const WIDTHS = [640, 1200] // must match WIDTHS in scripts/size-photos.py
+// The act cards' width on screen, for picking the photo size (see lib/photos).
 const CARD_SIZES = '(min-width: 1024px) 560px, calc(100vw - 100px)'
-function photoProps(src, ratio, sizes = CARD_SIZES) {
-  if (src.startsWith('https://images.unsplash.com/')) {
-    return { src: sized(src, 700, Math.round(700 * ratio)), srcSet: [400, 700, 1100].map((w) => `${sized(src, w, Math.round(w * ratio))} ${w}w`).join(', '), sizes }
-  }
-  const name = src.match(/^\/images\/([^/]+)\.\w+$/)?.[1]
-  if (!name) return { src }
-  const at = (w) => `/images/sized/${name}-${w}.avif`
-  return { src: at(WIDTHS[0]), srcSet: WIDTHS.map((w) => `${at(w)} ${w}w`).join(', '), sizes }
-}
 const cardRatio = (act) => (act.featured ? 1.25 : 11 / 16)
 
 // Only the chosen night's cards are on the page, so the other nights' photos would start loading on the tap.
@@ -30,7 +18,7 @@ function preloadPhotos() {
   for (const night of NIGHTS) {
     for (const act of night.acts) {
       if (!act.img) continue
-      const { src, srcSet, sizes } = photoProps(act.img, cardRatio(act))
+      const { src, srcSet, sizes } = photoProps(act.img, CARD_SIZES, cardRatio(act))
       const im = new Image()
       if (srcSet) { im.sizes = sizes; im.srcset = srcSet }
       im.src = src
@@ -40,7 +28,7 @@ function preloadPhotos() {
 
 // pos: object-position for a local photo (the Unsplash ones are already cropped to the card by their server).
 function Photo({ src, ratio, pos }) {
-  return <img {...photoProps(src, ratio)} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} style={pos ? { objectPosition: pos } : undefined} className="absolute inset-0 size-full object-cover" />
+  return <img {...photoProps(src, CARD_SIZES, ratio)} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} style={pos ? { objectPosition: pos } : undefined} className="absolute inset-0 size-full object-cover" />
 }
 
 // One act: a photo filling the whole card, its bottom blurred out under the caption.
@@ -220,7 +208,7 @@ export default function Nights() {
         <div data-host className="flex overflow-hidden rounded-[24px] bg-snow/[0.06] ring-1 ring-inset ring-snow/10">
           <div className="relative aspect-[2/3] w-[104px] shrink-0 bg-pine sm:w-[120px]">
             {HOST.img
-              ? <img {...photoProps(HOST.img, 1.5, '120px')} alt="" decoding="async" style={HOST.pos ? { objectPosition: HOST.pos } : undefined} className="absolute inset-0 size-full object-cover" />
+              ? <img {...photoProps(HOST.img, '120px', 1.5)} alt="" decoding="async" style={HOST.pos ? { objectPosition: HOST.pos } : undefined} className="absolute inset-0 size-full object-cover" />
               : <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-night text-[1.5rem] font-bold text-pop">RS</span>}
           </div>
           <div className="min-w-0 self-center px-4 py-4 sm:px-5">

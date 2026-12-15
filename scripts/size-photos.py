@@ -1,5 +1,5 @@
-"""Make the lineup's photos load fast: every photo in public/images/ gets small AVIF copies in public/images/sized/,
-640 px wide (phones) and 1200 px wide (desktop). The page loads those, never the originals, which stay as they are.
+"""Make the site's photos load fast: every photo in public/images/ gets small AVIF copies in public/images/sized/,
+640 px (phones), 1200 px (desktop) and 1800 px (large tiles) wide. The page loads those, never the originals.
 
 Run:  python scripts/size-photos.py   (needs Pillow 11.3+, which reads and writes AVIF)
 Run it again after adding or replacing a photo in public/images/.
@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC, OUT = ROOT / 'public/images', ROOT / 'public/images/sized'
-WIDTHS = (640, 1200)  # must match WIDTHS in src/sections/Nights.jsx
+WIDTHS = (640, 1200, 1800)  # must match WIDTHS in src/lib/photos.js (1800: the venue's big tile on wide screens)
 
 OUT.mkdir(parents=True, exist_ok=True)
 for f in sorted(SRC.iterdir()):

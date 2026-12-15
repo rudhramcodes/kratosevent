@@ -4,6 +4,7 @@ import Loader from './components/Loader'
 import { loaded } from './lib/loaded'
 import Hero from './sections/Hero'
 import Nights from './sections/Nights'
+import Club from './sections/Club'
 import Activities from './sections/Activities'
 import Invite from './sections/Invite'
 import Venue from './sections/Venue'
@@ -47,6 +48,7 @@ export default function App() {
       <main className="bg-cream">
         <Hero />
         <Nights />
+        <Club />
         <Activities />
         <Invite />
         <Venue />

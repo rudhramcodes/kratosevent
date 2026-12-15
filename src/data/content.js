@@ -50,6 +50,16 @@ export const NIGHTS = [
   },
 ]
 
+// The venue's photos (public/images/, sized copies by scripts/size-photos.py), in gallery order: the first is the big tile.
+// alt is read out instead of the picture; there are no captions on screen. pos (optional): what a crop keeps (CSS object-position).
+export const VENUE_PHOTOS = [
+  { img: '/images/club-img-1.avif', alt: 'The pool at Kratos Club at night, with the lit terraces behind it' },
+  { img: '/images/club-img-4.avif', alt: 'The lounge, with armchairs and hanging plants' },
+  { img: '/images/club-img-5.avif', alt: 'The party hall, its walls and ceiling lit in green and gold' },
+  { img: '/images/club-img-3.avif', alt: 'The Kratos Club building with its sign', pos: '50% 8%' },
+  { img: '/images/club-img-2.avif', alt: "The pool by day, with the children's slide" },
+]
+
 export const CATEGORIES = [
   { id: 'all', label: 'All' },
   { id: 'games', label: 'Games' },
