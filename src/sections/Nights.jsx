@@ -22,7 +22,7 @@ function Photo({ src, big, pos }) {
 function ActCard({ act, night, i }) {
   const big = act.featured
   return (
-    <article className={`relative isolate overflow-hidden rounded-[28px] text-snow ${big ? 'aspect-[4/5]' : 'aspect-[16/11]'}`} style={{ background: night.tone }}>
+    <article className={`relative isolate overflow-hidden rounded-[28px] text-snow ${big ? 'aspect-[4/5]' : 'aspect-[5/4] sm:aspect-[16/11]'}`} style={{ background: night.tone }}>
       {act.img ? (
         <Photo src={act.img} big={big} pos={act.pos} />
       ) : (
@@ -38,15 +38,17 @@ function ActCard({ act, night, i }) {
 
       {act.badge && (
         <span className="absolute left-4 top-4 z-[1] inline-flex items-center gap-1.5 rounded-full bg-snow px-3 py-1.5 text-[0.8125rem] font-bold leading-none text-ink">
-          {big && <span aria-hidden="true" className="text-gold">★</span>}
+          {big && <span aria-hidden="true" className="text-pop">★</span>}
           {act.badge}
         </span>
       )}
 
-      <div aria-hidden="true" className="frost" />
-      <div className={`absolute inset-x-0 bottom-0 z-[1] ${big ? 'px-5 pb-5 sm:px-6' : 'px-5 pb-4'}`}>
-        <h4 className={`text-balance font-bold leading-[1.12] tracking-[-0.02em] ${big ? 'text-[clamp(1.5rem,6.4vw,2rem)]' : 'text-[1.25rem]'}`}>{act.name}</h4>
-        <p className="mt-1 text-pretty text-[0.9375rem] leading-snug text-snow/80">{act.by}</p>
+      {/* Phones: the short cards are 5/4 (16/11 left too little photo above a wrapped caption), with a tighter caption. */}
+      <div className={`absolute inset-x-0 bottom-0 z-[1] ${big ? 'px-4 pb-4 sm:px-6 sm:pb-5' : 'px-4 pb-3.5 sm:px-5 sm:pb-4'}`}>
+        {/* The blur sits behind the caption itself, so it is the same on every card (see .frost). */}
+        <div aria-hidden="true" className="frost" />
+        <h4 className={`text-balance font-bold leading-[1.12] tracking-[-0.02em] ${big ? 'text-[clamp(1.5rem,6.4vw,2rem)]' : 'text-[1.0625rem] sm:text-[1.25rem]'}`}>{act.name}</h4>
+        <p className="mt-1 text-pretty text-[0.875rem] leading-snug text-snow/80 sm:text-[0.9375rem]">{act.by}</p>
         {/* The detail row only on the tall card: on the short ones it would push the caption into the picture. */}
         {big && (
           <p className="mt-3 flex items-center justify-between gap-3 border-t border-snow/20 pt-3 text-[0.8125rem] font-medium text-snow/75">
@@ -139,8 +141,8 @@ export default function Nights() {
     <section id="nights" ref={root} className="on-dark relative bg-night text-snow pb-[clamp(72px,12vw,140px)] pt-[clamp(72px,12vw,140px)]">
       <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
         <div>
-          <p className="t-label text-gold">The lineup</p>
-          <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">Three nights. <span className="block text-gold">Three shows.</span></h2>
+          <p className="t-label text-pop">The lineup</p>
+          <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">Three nights. <span className="block text-pop">Three shows.</span></h2>
           <p className="t-lead mt-5 text-snow/80">Every night opens at 7 PM with your host. Then the night's own show takes the stage.</p>
         </div>
         {/* The host's photo fills the card's left side, edge to edge (a portrait panel, so nearly the whole photo shows). */}
@@ -148,10 +150,10 @@ export default function Nights() {
           <div className="relative aspect-[2/3] w-[104px] shrink-0 bg-pine sm:w-[120px]">
             {HOST.img
               ? <img src={HOST.img} alt="" style={HOST.pos ? { objectPosition: HOST.pos } : undefined} className="absolute inset-0 size-full object-cover" />
-              : <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-night text-[1.5rem] font-bold text-gold">RS</span>}
+              : <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-night text-[1.5rem] font-bold text-pop">RS</span>}
           </div>
           <div className="min-w-0 self-center px-4 py-4 sm:px-5">
-            <p className="text-[0.8125rem] font-bold text-gold">Your host, every night</p>
+            <p className="text-[0.8125rem] font-bold text-pop">Your host, every night</p>
             <p className="text-[1.1875rem] font-bold leading-tight tracking-[-0.01em]">{HOST.name}</p>
             <p className="text-pretty text-[0.9375rem] leading-snug text-snow/70">{HOST.role}</p>
           </div>
@@ -168,15 +170,14 @@ export default function Nights() {
                 <button
                   key={n.id} type="button" role="tab" id={`night-tab-${i}`} aria-selected={on} aria-controls="night-panel" tabIndex={on ? 0 : -1}
                   onClick={() => pick(i)}
-                  style={on ? { background: n.tone } : undefined}
-                  className={`group flex min-h-[44px] flex-col items-center rounded-[18px] px-2 py-2.5 text-center transition-[background-color,color,scale] duration-300 ease-[var(--ease-soft)] active:scale-[0.97] lg:flex-row lg:gap-4 lg:px-4 lg:py-4 lg:text-left ${on ? 'text-snow ring-2 ring-inset ring-gold' : 'bg-night text-snow ring-1 ring-snow/15 ring-inset [@media(hover:hover)]:hover:bg-snow/[0.06]'}`}
+                  className={`group flex min-h-[44px] flex-col items-center rounded-[18px] px-2 py-2.5 text-center transition-[background-color,color,scale] duration-300 ease-[var(--ease-soft)] active:scale-[0.97] lg:flex-row lg:gap-4 lg:px-4 lg:py-4 lg:text-left ${on ? 'bg-red text-snow' : 'bg-night text-snow ring-1 ring-snow/15 ring-inset [@media(hover:hover)]:hover:bg-snow/[0.06]'}`}
                 >
                   <span className="lg:order-2 lg:min-w-0 lg:flex-1">
-                    <span className={`block text-[0.75rem] font-bold leading-none lg:text-[0.8125rem] ${on ? 'text-gold' : 'text-snow/60'}`}>{n.weekday.slice(0, 3)}<span className="max-lg:hidden"> · Night 0{i + 1}</span></span>
+                    <span className={`block text-[0.75rem] font-bold leading-none lg:text-[0.8125rem] ${on ? 'text-snow/80' : 'text-snow/60'}`}>{n.weekday.slice(0, 3)}<span className="max-lg:hidden"> · Night 0{i + 1}</span></span>
                     <span className="mt-1 block truncate text-[0.75rem] font-medium leading-tight max-lg:hidden lg:text-[1.0625rem] lg:font-bold">{n.title}</span>
                   </span>
                   <span className="mt-1 font-night text-[1.625rem] font-bold leading-none tracking-[-0.03em] tabular-nums lg:order-1 lg:mt-0 lg:text-[2.5rem]">{n.date.slice(0, 2)}</span>
-                  <span className={`mt-1 block w-full truncate text-[0.75rem] font-medium leading-tight lg:hidden ${on ? 'text-snow/85' : 'text-snow/70'}`}>{n.title}</span>
+                  <span className={`mt-1 block w-full truncate text-[0.75rem] font-medium leading-tight lg:hidden ${on ? 'text-snow/90' : 'text-snow/70'}`}>{n.title}</span>
                 </button>
               )
             })}
@@ -185,9 +186,9 @@ export default function Nights() {
 
         <div ref={panel} id="night-panel" role="tabpanel" aria-labelledby={`night-tab-${at}`} className="mt-8 scroll-mt-28 lg:mt-0 lg:max-w-[620px]">
           <div data-head>
-            <p className="text-[0.875rem] font-bold text-gold">Night 0{at + 1} · {night.weekday} {night.date} · {EVENT.time}</p>
+            <p className="text-[0.875rem] font-bold text-pop">Night 0{at + 1} · {night.weekday} {night.date} · {EVENT.time}</p>
             <h3 className="mt-2 font-night text-[clamp(2.125rem,1.2rem+3.6vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">
-              {words.slice(0, -1).join(' ')}{words.length > 1 ? ' ' : ''}<span className="text-gold">{words.at(-1)}</span>
+              {words.slice(0, -1).join(' ')}{words.length > 1 ? ' ' : ''}<span className="text-pop">{words.at(-1)}</span>
             </h3>
           </div>
           <Timeline key={night.id} night={night} i={at} />

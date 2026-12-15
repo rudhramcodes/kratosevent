@@ -43,7 +43,7 @@ export const NIGHTS = [
   {
     id: 'd3', date: '27 Dec', weekday: 'Sunday', title: 'Headliner Night', tone: '#111a2d', decor: 'reindeer',
     acts: [
-      { name: 'Welcome & crowd games', by: 'with Rishabh Singh', kind: 'With your host', time: '7:00 PM', badge: 'Opening', decor: 'gingerbread', img: '/images/rishabh-2-red-tshirt-mic.avif', pos: '50% 24%' },
+      { name: 'Welcome & crowd games', by: 'with Rishabh Singh', kind: 'With your host', time: '7:00 PM', badge: 'Opening', decor: 'gingerbread', img: '/images/rishabh-1-seated.avif', pos: '50% 26%' },
       { name: 'Ramji Gulati', by: 'The voice behind “Kala Sha Kala”, live', kind: 'Live concert', featured: true, badge: 'Headliner', decor: 'reindeer', img: '/images/ramji-2-blue-stage.avif', pos: '50% 40%' },
     ],
   },

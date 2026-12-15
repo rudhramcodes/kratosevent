@@ -22,6 +22,7 @@
   --color-sky: #042b88;         /* the hero picture's night sky */
   --color-midnight: #01091a;    /* the picture's top edge; iPhone Safari paints its bars from the body background, so body is this and main is cream */
   --color-gold: #f2b53a;
+  --color-pop: #ff4d3d;          /* the lineup's accent text on its night-blue ground (5.2:1); its selected tab is red, white text */
   /* The hero word: green letters and the glass of its fairy lights. */
   --color-leaf-light: #b9ec6c;
   --color-leaf: #6cc24a;
@@ -171,14 +172,19 @@
   }
   .barcode { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 14px, transparent 14px 16px); }
 
-  /* Lineup photo card: the bottom of the picture blurs out under the caption. The blur fades in from
-     the top (mask), and a dark wash under it keeps white text readable on any photo. */
+  /* Lineup photo card: the picture blurs out behind the caption. It sits inside the caption block, so every card
+     gets the same treatment whatever its shape: full blur behind the text, faded in over --frost-fade above it,
+     and a dark wash so white text reads on any photo. It runs 24px past the card's sides and bottom (the card
+     clips it): a blur thins out at its own edges, which showed as a light strip along the bottom. */
   .frost {
-    position: absolute; inset: auto 0 0; height: 68%; pointer-events: none;
+    --frost-fade: 4.5rem;
+    position: absolute; z-index: -1; inset: calc(-1 * var(--frost-fade)) -24px -24px; pointer-events: none;
     -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15);
-    -webkit-mask-image: linear-gradient(to top, #000 52%, transparent); mask-image: linear-gradient(to top, #000 52%, transparent);
-    background: linear-gradient(to top, rgb(8 7 6 / 0.7), rgb(8 7 6 / 0.35) 60%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--frost-fade)); mask-image: linear-gradient(to bottom, transparent, #000 var(--frost-fade));
+    background: linear-gradient(to bottom, transparent, rgb(8 7 6 / 0.4) var(--frost-fade), rgb(8 7 6 / 0.7));
   }
+  /* Phones: captions wrap onto more lines on a narrow card, so the fade above them stays short to keep faces clear. */
+  @media (max-width: 639px) { .frost { --frost-fade: 2.25rem; } }
 
   /* Accordion: height animates through grid rows. */
   .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 480ms var(--ease-soft); }
