@@ -9,6 +9,7 @@ const ROWS = [
   ['Dates', 'Fri 25 – Sun 27 December 2026'],
   ['Doors', `Every night, ${EVENT.time}`],
   ['Venue', EVENT.venue ?? 'Announced soon'],
+  ['Entry', EVENT.entry],
   ['Who', 'Families, friends and kids of every age'],
 ]
 
@@ -37,7 +38,7 @@ export default function Venue() {
             <p className="poster mt-4 text-[clamp(3.5rem,1rem+8vw,8.5rem)]">25—27 <span className="serif text-gold">Dec</span></p>
             <dl className="mt-6 grid grid-cols-2 gap-x-5 md:mt-8 md:gap-x-10">
               {ROWS.map(([k, v]) => (
-                <div key={k} className={`border-t-2 border-dashed border-snow/35 py-3 ${k === 'Who' || k === 'Dates' ? 'max-sm:col-span-2' : ''}`}>
+                <div key={k} className={`border-t-2 border-dashed border-snow/35 py-3 ${k === 'Who' || k === 'Dates' || k === 'Entry' ? 'max-sm:col-span-2' : ''}`}>
                   <dt className="t-label text-snow/80">{k}</dt>
                   <dd className="m-0 mt-1 text-base font-semibold sm:text-[1.125rem]">{v}</dd>
                 </div>

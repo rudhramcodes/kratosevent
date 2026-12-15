@@ -28,7 +28,7 @@ images-raw/           source PNGs, not served
 ```
 
 Event facts (dates, nights, activities, FAQ) are all in `src/data/content.js`.
-The venue is still `null` there; set it and the site shows it everywhere.
+The venue, times and entry price live in `EVENT` there; change them once and the site follows.
 
 ## Before going live
 

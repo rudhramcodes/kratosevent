@@ -1,7 +1,7 @@
 import { EVENT, NIGHTS } from '../data/content'
 
-const FIRST = Date.UTC(2026, 11, 25, 14, 0) // 25 Dec 2026, 7:30 PM IST
-const HOURS = 3 // shortcut: the deck gives no end time; change it when it is known.
+const FIRST = Date.UTC(2026, 11, 25, 13, 30) // 25 Dec 2026, 7 PM IST
+const HOURS = 4 // 7 PM to 11 PM
 const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 
 // Saves the event to the guest's calendar. `day` (0, 1 or 2) saves that one night;
@@ -12,7 +12,7 @@ export function addToCalendar(day) {
   const start = new Date(FIRST + (one ? day : 0) * 864e5)
   const end = new Date(start.getTime() + HOURS * 36e5)
   const title = one ? `${EVENT.name}: ${NIGHTS[day].title}` : EVENT.name
-  const details = 'Three nights of live music, magic and games. From 7:30 PM.'
+  const details = `Three nights of live music, magic and games. ${EVENT.time}.`
 
   if (/Android/i.test(navigator.userAgent)) {
     const q = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${stamp(start)}/${stamp(end)}`, details })

@@ -36,6 +36,7 @@
   --color-white: #ffffff;
 
   --font-festive: "Bagel Fat One", "Nyght Serif", Georgia, serif;   /* the hero title only (OFL, Google Fonts) */
+  --font-night: "Unbounded", "Rethink Sans", ui-sans-serif, sans-serif; /* the lineup's headings and dates, on its night-blue ground (OFL, Google Fonts) */
   --font-serif: "Nyght Serif", Georgia, serif;
   --font-ui: "Rethink Sans", ui-sans-serif, system-ui, sans-serif;
 

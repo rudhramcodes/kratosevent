@@ -83,7 +83,7 @@ export default function Countdown(props) {
     return () => { clearTimeout(timer); io.disconnect(); document.removeEventListener('visibilitychange', tick) }
   }, [])
   return (
-    <div ref={box} role="timer" aria-label="Time until the first night, 25 December at 7:30 PM" {...props}>
+    <div ref={box} role="timer" aria-label="Time until the first night, 25 December at 7 PM" {...props}>
       <p className="text-left text-[0.9375rem] font-medium text-white/80">First night starts in</p>
       <div className="flex w-full justify-between lg:grid lg:max-w-[26rem] lg:grid-cols-4 lg:gap-2">
         {units.map(([v, label], i) => (

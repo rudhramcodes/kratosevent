@@ -4,16 +4,17 @@ import Roll from '../components/Roll'
 import { gsap, ScrollTrigger, scrollToId } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { addToCalendar } from '../lib/invite'
-import { HOST, NIGHTS } from '../data/content'
+import { EVENT, HOST, NIGHTS } from '../data/content'
 
 // Unsplash photos are cropped and sized by their server (w, h, fit=crop), so each card loads only what it shows.
 const sized = (src, w, h) => `${src}?w=${w}&h=${h}&fit=crop&crop=entropy&auto=format&q=70`
-function Photo({ src, big }) {
+// pos: object-position for a local photo (the Unsplash ones are already cropped to the card by their server).
+function Photo({ src, big, pos }) {
   const ratio = big ? 1.25 : 11 / 16
   const props = src.startsWith('https://images.unsplash.com/')
     ? { src: sized(src, 700, Math.round(700 * ratio)), srcSet: [400, 700, 1100].map((w) => `${sized(src, w, Math.round(w * ratio))} ${w}w`).join(', '), sizes: '(min-width: 1024px) 560px, calc(100vw - 100px)' }
     : { src }
-  return <img {...props} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} className="absolute inset-0 size-full object-cover" />
+  return <img {...props} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} style={pos ? { objectPosition: pos } : undefined} className="absolute inset-0 size-full object-cover" />
 }
 
 // One act: a photo filling the whole card, its bottom blurred out under the caption.
@@ -23,7 +24,7 @@ function ActCard({ act, night, i }) {
   return (
     <article className={`relative isolate overflow-hidden rounded-[28px] text-snow ${big ? 'aspect-[4/5]' : 'aspect-[16/11]'}`} style={{ background: night.tone }}>
       {act.img ? (
-        <Photo src={act.img} big={big} />
+        <Photo src={act.img} big={big} pos={act.pos} />
       ) : (
         <>
           <div className="snow" />
@@ -66,9 +67,9 @@ function Timeline({ night, i }) {
       {night.acts.map((act, n) => (
         <li key={act.name} data-act className="grid grid-cols-[56px_minmax(0,1fr)] gap-2 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-4">
           <div aria-hidden={!act.time} className="flex flex-col items-center pt-1">
-            <span className="whitespace-nowrap text-[0.8125rem] font-bold tabular-nums text-ink">{act.time ?? 'Then'}</span>
-            <span className={`mt-2 shrink-0 rounded-full ${act.featured ? 'size-4 bg-red ring-4 ring-red/20' : 'size-3 border-2 border-red bg-cream'}`} />
-            {n < last && <span className="mt-2 w-[2px] flex-1 rounded-full bg-red/25" />}
+            <span className="whitespace-nowrap text-[0.8125rem] font-bold tabular-nums text-snow">{act.time ?? 'Then'}</span>
+            <span className={`mt-2 shrink-0 rounded-full ${act.featured ? 'size-4 bg-red ring-4 ring-red/20' : 'size-3 border-2 border-red bg-night'}`} />
+            {n < last && <span className="mt-2 w-[2px] flex-1 rounded-full bg-snow/15" />}
           </div>
           <div className={n < last ? 'pb-5' : ''}><ActCard act={act} night={night} i={i} /></div>
         </li>
@@ -88,9 +89,12 @@ export default function Nights() {
 
   const root = useGsap((mm, el) => {
     mm.add(MOTION_OK, () => {
-      gsap.from(el.querySelectorAll('[data-host], [data-tabs] [role="tab"]'), {
-        y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out',
-        scrollTrigger: { trigger: el.querySelector('[data-host]'), start: 'top 90%', once: true },
+      const once = { trigger: el.querySelector('[data-host]'), start: 'top 90%', once: true }
+      gsap.from(el.querySelector('[data-host]'), { y: 24, autoAlpha: 0, duration: 0.9, ease: 'expo.out', scrollTrigger: once })
+      // The date tabs only fade: they live in a strip that sticks to the top, and a tab caught mid-slide hung below
+      // the strip on phones. clearProps leaves no offset behind once they are in.
+      gsap.from(el.querySelectorAll('[data-tabs] [role="tab"]'), {
+        autoAlpha: 0, duration: 0.8, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity,visibility', scrollTrigger: once,
       })
       el.querySelectorAll('[data-act]').forEach((a) => gsap.from(a, {
         y: 48, autoAlpha: 0, duration: 1, ease: 'expo.out',
@@ -132,28 +136,31 @@ export default function Nights() {
   const words = night.title.split(' ')
 
   return (
-    <section id="nights" ref={root} className="relative pb-[clamp(72px,12vw,140px)] pt-[clamp(72px,12vw,140px)]">
+    <section id="nights" ref={root} className="on-dark relative bg-night text-snow pb-[clamp(72px,12vw,140px)] pt-[clamp(72px,12vw,140px)]">
       <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
         <div>
-          <p className="t-label text-red">The lineup</p>
-          <h2 className="t-h2 mt-4">Three nights. <span className="serif block text-red">Three shows.</span></h2>
-          <p className="t-lead mt-5">Every night opens at 7:30 PM with your host. Then the night's own show takes the stage.</p>
+          <p className="t-label text-gold">The lineup</p>
+          <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">Three nights. <span className="block text-gold">Three shows.</span></h2>
+          <p className="t-lead mt-5 text-snow/80">Every night opens at 7 PM with your host. Then the night's own show takes the stage.</p>
         </div>
-        <div data-host className="flex items-center gap-4 rounded-[24px] bg-cream-2 p-3 pr-5">
-          {HOST.img
-            ? <img src={HOST.img} alt="" className="size-16 shrink-0 rounded-[18px] object-cover" />
-            : <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-[18px] bg-pine poster text-[1.75rem] text-gold">RS</span>}
-          <div className="min-w-0">
-            <p className="text-[0.8125rem] font-bold text-red-700">Your host, every night</p>
+        {/* The host's photo fills the card's left side, edge to edge (a portrait panel, so nearly the whole photo shows). */}
+        <div data-host className="flex overflow-hidden rounded-[24px] bg-snow/[0.06] ring-1 ring-inset ring-snow/10">
+          <div className="relative aspect-[2/3] w-[104px] shrink-0 bg-pine sm:w-[120px]">
+            {HOST.img
+              ? <img src={HOST.img} alt="" style={HOST.pos ? { objectPosition: HOST.pos } : undefined} className="absolute inset-0 size-full object-cover" />
+              : <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-night text-[1.5rem] font-bold text-gold">RS</span>}
+          </div>
+          <div className="min-w-0 self-center px-4 py-4 sm:px-5">
+            <p className="text-[0.8125rem] font-bold text-gold">Your host, every night</p>
             <p className="text-[1.1875rem] font-bold leading-tight tracking-[-0.01em]">{HOST.name}</p>
-            <p className="text-pretty text-[0.9375rem] leading-snug text-ink-2">{HOST.role}</p>
+            <p className="text-pretty text-[0.9375rem] leading-snug text-snow/70">{HOST.role}</p>
           </div>
         </div>
       </div>
 
       <div className="wrap mt-10 lg:mt-16 lg:grid lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-16 xl:gap-24">
         {/* The date strip. Phones: full width, stuck to the top. lg: a column that stays in view beside the night. */}
-        <div ref={tabs} className="sticky top-0 z-20 -mx-[var(--gutter)] border-b border-ink/10 bg-cream px-[var(--gutter)] py-3 lg:top-10 lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:p-0">
+        <div ref={tabs} className="sticky top-0 z-20 -mx-[var(--gutter)] bg-night px-[var(--gutter)] py-3 lg:top-10 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0">
           <div data-tabs role="tablist" aria-label="Choose a night" onKeyDown={onKeys} className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
             {NIGHTS.map((n, i) => {
               const on = i === at
@@ -162,14 +169,14 @@ export default function Nights() {
                   key={n.id} type="button" role="tab" id={`night-tab-${i}`} aria-selected={on} aria-controls="night-panel" tabIndex={on ? 0 : -1}
                   onClick={() => pick(i)}
                   style={on ? { background: n.tone } : undefined}
-                  className={`group flex min-h-[44px] flex-col items-center rounded-[18px] px-2 py-2.5 text-center transition-[background-color,color,transform] duration-300 ease-[var(--ease-soft)] active:scale-[0.97] lg:flex-row lg:gap-4 lg:px-4 lg:py-4 lg:text-left ${on ? 'text-snow' : 'text-ink ring-1 ring-ink/15 ring-inset [@media(hover:hover)]:hover:bg-cream-2'}`}
+                  className={`group flex min-h-[44px] flex-col items-center rounded-[18px] px-2 py-2.5 text-center transition-[background-color,color,scale] duration-300 ease-[var(--ease-soft)] active:scale-[0.97] lg:flex-row lg:gap-4 lg:px-4 lg:py-4 lg:text-left ${on ? 'text-snow ring-2 ring-inset ring-gold' : 'bg-night text-snow ring-1 ring-snow/15 ring-inset [@media(hover:hover)]:hover:bg-snow/[0.06]'}`}
                 >
                   <span className="lg:order-2 lg:min-w-0 lg:flex-1">
-                    <span className={`block text-[0.75rem] font-bold leading-none lg:text-[0.8125rem] ${on ? 'text-gold' : 'text-ink-2'}`}>{n.weekday.slice(0, 3)}<span className="max-lg:hidden"> · Night 0{i + 1}</span></span>
+                    <span className={`block text-[0.75rem] font-bold leading-none lg:text-[0.8125rem] ${on ? 'text-gold' : 'text-snow/60'}`}>{n.weekday.slice(0, 3)}<span className="max-lg:hidden"> · Night 0{i + 1}</span></span>
                     <span className="mt-1 block truncate text-[0.75rem] font-medium leading-tight max-lg:hidden lg:text-[1.0625rem] lg:font-bold">{n.title}</span>
                   </span>
-                  <span className="poster mt-1 text-[1.875rem] leading-none tabular-nums lg:order-1 lg:mt-0 lg:text-[2.5rem]">{n.date.slice(0, 2)}</span>
-                  <span className={`mt-1 block w-full truncate text-[0.75rem] font-medium leading-tight lg:hidden ${on ? 'text-snow/85' : 'text-ink-2'}`}>{n.title}</span>
+                  <span className="mt-1 font-night text-[1.625rem] font-bold leading-none tracking-[-0.03em] tabular-nums lg:order-1 lg:mt-0 lg:text-[2.5rem]">{n.date.slice(0, 2)}</span>
+                  <span className={`mt-1 block w-full truncate text-[0.75rem] font-medium leading-tight lg:hidden ${on ? 'text-snow/85' : 'text-snow/70'}`}>{n.title}</span>
                 </button>
               )
             })}
@@ -178,14 +185,14 @@ export default function Nights() {
 
         <div ref={panel} id="night-panel" role="tabpanel" aria-labelledby={`night-tab-${at}`} className="mt-8 scroll-mt-28 lg:mt-0 lg:max-w-[620px]">
           <div data-head>
-            <p className="text-[0.875rem] font-bold text-red">Night 0{at + 1} · {night.weekday} {night.date} · from 7:30 PM</p>
-            <h3 className="poster mt-2 text-[clamp(2.5rem,1.4rem+4.5vw,4rem)] leading-[0.95]">
-              {words.slice(0, -1).join(' ')}{words.length > 1 ? ' ' : ''}<span className="serif text-red">{words.at(-1)}</span>
+            <p className="text-[0.875rem] font-bold text-gold">Night 0{at + 1} · {night.weekday} {night.date} · {EVENT.time}</p>
+            <h3 className="mt-2 font-night text-[clamp(2.125rem,1.2rem+3.6vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">
+              {words.slice(0, -1).join(' ')}{words.length > 1 ? ' ' : ''}<span className="text-gold">{words.at(-1)}</span>
             </h3>
           </div>
           <Timeline key={night.id} night={night} i={at} />
           <div className="mt-8 pl-[64px] sm:pl-[88px]">
-            <button type="button" onClick={() => addToCalendar(at)} className="btn btn-secondary on-light w-full sm:w-auto">
+            <button type="button" onClick={() => addToCalendar(at)} className="btn btn-secondary w-full sm:w-auto">
               <span aria-hidden="true" className="text-lg leading-none">＋</span>
               <Roll>{`Add ${night.date} to calendar`}</Roll>
             </button>
