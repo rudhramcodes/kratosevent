@@ -4,29 +4,23 @@ import { loaded, xmasFontReady } from '../lib/loaded'
 import { gsap } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 
-// The night scene, from images-raw/christmas-bg.png: avifenc -q 56 -d 10 -s 4 (98 kB), cwebp -q 82 -m 6 (139 kB).
-// index.html preloads the AVIF so it starts loading before React runs.
-const BG = { src: '/christmas-bg.webp', width: 941, height: 1672 }
-const Bg = (props) => (
-  <picture>
-    <source srcSet="/christmas-bg.avif" type="image/avif" />
-    <img {...BG} fetchPriority="high" decoding="async" {...props} />
-  </picture>
-)
+// The night scene: a tall one for phones and tablets (images-raw/christmas-bg.png: avifenc -q 56 -d 10 -s 4, cwebp -q 82 -m 6)
+// and a wide one from lg up (images-raw/christmas-bg-wide.webp, AVIF and WebP made with Pillow). One <picture> picks by
+// width, so each screen downloads only its own; index.html preloads the matching AVIF the same way.
+const WIDE = '(min-width: 1024px)'
+
 // Where each letter drifts as you scroll away: the headline comes apart like loose paper letters.
 const SCRUB = { trigger: '#top', start: 'top top', end: 'bottom top', scrub: true }
 const DRIFT = [[-40, -6], [-10, 4], [-65, -3], [-25, 8], [-75, -5], [-15, 3], [-55, -7], [-30, 5], [-45, -4]]
 
-// A Christmas card poster in white serif type. Phones and tablets: the moonlit sleigh scene fills
-// the screen, the title sits in the sky and the countdown on the snow. Desktop: the page becomes
-// that sky and the scene stands whole as a tall card on the right, so the 9:16 picture is never
-// cropped badly.
+// A Christmas card poster in white type. Phones and tablets: the tall moonlit sleigh scene fills the screen,
+// the title sits in the sky and the countdown on the snow. Desktop: the wide version of the scene fills the hero,
+// the text keeps to a left column over a soft shade, and the moon and sleigh stay clear on the right.
 export default function Hero() {
   const root = useGsap((mm) => {
     mm.add(MOTION_OK, () => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
         .from('[data-bg]', { scale: 1.25, duration: 2.6 }, 0)
-        .from('[data-card]', { yPercent: 12, autoAlpha: 0, duration: 1.6 }, 0.1)
         .from('[data-the]', { yPercent: 60, autoAlpha: 0, duration: 1 }, 0.3)
         .from('[data-char]', { y: 40, autoAlpha: 0, duration: 1.2, stagger: 0.05 }, 0.35)
         .from('[data-escape]', { yPercent: 40, autoAlpha: 0, duration: 1.2 }, 0.75)
@@ -52,18 +46,26 @@ export default function Hero() {
   })
 
   return (
-    <section id="top" ref={root} className="on-dark relative isolate flex min-h-[max(100lvh,720px)] flex-col overflow-hidden bg-midnight text-white lg:bg-sky text-shadow-sm text-shadow-night/40 md:max-lg:min-h-[max(100lvh,177.78vw)]">
+    <section id="top" ref={root} className="on-dark relative isolate flex min-h-[max(100lvh,720px)] flex-col overflow-hidden bg-midnight text-white lg:bg-sky text-shadow-sm text-shadow-night/40 md:max-lg:min-h-[max(100lvh,177.78vw)] lg:min-h-[max(100lvh,600px)]">
       {/* Safari on iPhone (iOS 26 and later) draws the page under its floating toolbar, so the hero is the large viewport
           (lvh, the whole screen) and the picture bleeds under the glass; the bottom padding adds back the toolbar's height
           (lvh - svh) so the countdown sits above it. On desktop lvh = svh, so nothing changes there. */}
-      <div data-bg-wrap className="absolute inset-0 -z-10 lg:hidden">
-        <Bg data-bg alt="" className="h-full w-full object-cover object-bottom" />
-        {/* Darkens the snow under the countdown so white text stays readable. */}
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-night/75 to-transparent" />
+      <div data-bg-wrap className="absolute inset-0 -z-10">
+        <picture>
+          <source media={WIDE} srcSet="/christmas-bg-wide.avif" type="image/avif" />
+          <source media={WIDE} srcSet="/christmas-bg-wide.webp" type="image/webp" />
+          <source srcSet="/christmas-bg.avif" type="image/avif" />
+          <img data-bg src="/christmas-bg.webp" width="941" height="1672" fetchPriority="high" decoding="async"
+            alt="Santa's sleigh crossing the full moon over a snowy forest, with presents in the snow"
+            className="h-full w-full object-cover object-bottom lg:object-[15%_70%]" />
+        </picture>
+        {/* Phones: darkens the snow under the countdown. Desktop: shades the left, where the title and countdown sit. */}
+        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-night/75 to-transparent lg:hidden" />
+        <div className="absolute inset-0 bg-linear-to-r from-midnight/75 via-midnight/30 via-45% to-transparent to-70% max-lg:hidden" />
       </div>
       <div className="snow -z-10" aria-hidden="true" />
 
-      <div className="wrap grid flex-1 grid-cols-1 content-between gap-8 pb-[calc(100lvh-100svh+env(safe-area-inset-bottom)+2rem)] pt-[max(clamp(24px,5dvh,48px),calc(env(safe-area-inset-top)+16px))] lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[1fr_auto] lg:content-stretch lg:gap-x-16 lg:gap-y-10 lg:py-10">
+      <div className="wrap grid flex-1 grid-cols-1 content-between gap-8 pb-[calc(100lvh-100svh+env(safe-area-inset-bottom)+2rem)] pt-[max(clamp(24px,5dvh,48px),calc(env(safe-area-inset-top)+16px))] lg:grid-cols-[minmax(0,min(38vw,560px,66vh))_1fr] lg:grid-rows-[1fr_auto] lg:content-stretch lg:gap-x-16 lg:gap-y-10 lg:py-10">
         <div className="flex flex-col items-center text-center lg:items-start lg:self-end lg:text-left">
           {/* A Z to read along: The at the left over the hat, Escape at the right, ending under the last s (the word's
               box runs 4% past it). % margins and padding follow the word's width; mb clears the beard hanging off the a. */}
@@ -74,13 +76,9 @@ export default function Hero() {
           </h1>
         </div>
 
-        <figure data-card className="relative hidden aspect-[9/16] h-[min(calc(100dvh-80px),880px)] overflow-hidden rounded-[28px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:self-center">
-          <Bg data-bg alt="Santa's sleigh crossing the full moon over a snowy village, with presents in the snow" className="h-full w-full object-cover" />
-        </figure>
-
-        {/* The lead line sits with the countdown at the foot, on the right like Escape; on phones both stand on the darkened snow. */}
+        {/* The lead line sits with the countdown at the foot: on phones both centred on the darkened snow, on desktop left-aligned under the title. */}
         <div className="flex flex-col gap-6 max-lg:items-center max-lg:text-center lg:col-start-1 lg:row-start-2 lg:self-start">
-          <p data-rise className="max-w-[22ch] self-end text-right max-lg:self-center max-lg:text-center text-[clamp(1.625rem,1.3rem+1vw,2.25rem)] leading-[1.25] text-pretty text-white">Live music, magic, games and Santa himself, for the whole family.</p>
+          <p data-rise className="max-w-[22ch] self-center text-center text-[clamp(1.625rem,1.3rem+1vw,2.25rem)] leading-[1.25] text-pretty text-white lg:max-w-[26ch] lg:self-start lg:text-left lg:text-[clamp(1.25rem,0.8rem+0.7vw,1.75rem)]">Live music, magic, games and Santa himself, for the whole family.</p>
           <Countdown data-rise className="flex w-full flex-col gap-3" />
         </div>
       </div>

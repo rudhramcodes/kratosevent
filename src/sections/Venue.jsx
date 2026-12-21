@@ -26,16 +26,16 @@ export default function Venue() {
   })
 
   return (
-    <section id="venue" ref={root} className="relative overflow-hidden py-[clamp(88px,12vw,160px)]">
+    <section id="venue" ref={root} className="on-dark relative overflow-hidden bg-night py-[clamp(88px,12vw,160px)] text-snow">
       <div className="wrap">
-        <p className="t-label text-red">The details</p>
-        <h2 className="t-h2 mt-4">Keep this <span className="serif text-red">handy.</span></h2>
+        <p className="t-label text-pop">The details</p>
+        <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">Keep this <span className="block text-pop">handy.</span></h2>
 
         <div data-ticket className="group mt-12 flex max-md:flex-col">
           <div className="ticket relative flex-1 overflow-hidden rounded-[28px] bg-red p-6 text-snow [--tear:100%] md:p-10 max-md:[--tear:50%] max-md:[mask:none]">
-            <Decor name="star" className="absolute -right-6 -top-8 w-32 animate-[spin_24s_linear_infinite] md:w-44" />
+            <Decor name="star" className="absolute -right-5 -top-9 w-20 animate-[spin_24s_linear_infinite] sm:-right-6 sm:-top-8 sm:w-32 md:w-44" />
             <p className="t-label text-snow">Admit one family · Invite only</p>
-            <p className="poster mt-4 text-[clamp(3.5rem,1rem+8vw,8.5rem)]">25—27 <span className="serif text-gold">Dec</span></p>
+            <p className="mt-4 font-night text-[clamp(2.5rem,0.5rem+7vw,6.5rem)] font-bold leading-none tracking-[-0.03em]">25—27 <span className="text-gold">Dec</span></p>
             <dl className="mt-6 grid grid-cols-2 gap-x-5 md:mt-8 md:gap-x-10">
               {ROWS.map(([k, v]) => (
                 <div key={k} className={`border-t-2 border-dashed border-snow/35 py-3 ${k === 'Who' || k === 'Dates' || k === 'Entry' ? 'max-sm:col-span-2' : ''}`}>
@@ -45,13 +45,14 @@ export default function Venue() {
               ))}
             </dl>
           </div>
-          <div className="ticket relative grid shrink-0 grid-cols-[auto_1fr] items-end gap-x-5 gap-y-5 rounded-[28px] md:flex md:flex-col md:justify-between md:gap-6 border-l-4 border-dashed border-red-900 bg-gold p-6 text-ink transition-transform duration-500 ease-[var(--ease-spring)] [--tear:0%] md:w-[min(30%,300px)] md:origin-bottom-left md:p-8 md:group-hover:rotate-[4deg] max-md:border-l-0 max-md:border-t-4 max-md:[mask:none]">
+          {/* on-light: the section is dark, but the stub is gold, so its button takes the light-ground (red) style. */}
+          <div className="ticket on-light relative grid shrink-0 grid-cols-[auto_1fr] items-end gap-x-5 gap-y-5 rounded-[28px] md:flex md:flex-col md:justify-between md:gap-6 border-l-4 border-dashed border-red-900 bg-gold p-6 text-ink transition-transform duration-500 ease-[var(--ease-spring)] [--tear:0%] md:w-[min(30%,300px)] md:origin-bottom-left md:p-8 md:group-hover:rotate-[4deg] max-md:border-l-0 max-md:border-t-4 max-md:[mask:none]">
             <div>
               <p className="t-label">No.</p>
-              <p className="poster text-[3.5rem] md:text-[4.5rem]">2026</p>
+              <p className="font-night text-[2.75rem] font-bold leading-none tracking-[-0.03em] md:text-[3.25rem]">2026</p>
             </div>
             <div className="barcode mb-2 h-12 w-full text-ink md:mb-0 md:h-16" aria-hidden="true" />
-            <button type="button" onClick={() => addToCalendar()} className="btn btn-primary on-light col-span-2 w-full"><Roll>Save the dates</Roll></button>
+            <button type="button" onClick={() => addToCalendar()} className="btn btn-primary col-span-2 w-full"><Roll>Save the dates</Roll></button>
           </div>
         </div>
       </div>

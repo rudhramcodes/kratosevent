@@ -130,6 +130,9 @@
   @media (hover: hover) { .chip:hover { transform: translateY(-2px); } }
   .chip:active { transform: scale(0.95); }
   .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-cream); }
+  /* On a dark ground (the 21 doors): light outline; the chosen chip is red, like the lineup's chosen night. */
+  .on-dark .chip { border-color: rgb(255 248 236 / 0.3); }
+  .on-dark .chip[aria-pressed="true"] { background: var(--color-red); border-color: var(--color-red); color: var(--color-snow); }
 
   /* Text link: a line draws in under it on hover. */
   .link { text-decoration: none; position: relative; }
