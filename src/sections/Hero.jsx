@@ -1,5 +1,8 @@
 import Countdown from '../components/Countdown'
 import XmasWord from '../components/XmasWord'
+import Roll from '../components/Roll'
+import { EVENT } from '../data/content'
+import { addToCalendar } from '../lib/invite'
 import { loaded, xmasFontReady } from '../lib/loaded'
 import { gsap } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
@@ -61,12 +64,13 @@ export default function Hero() {
         </picture>
         {/* Phones: darkens the snow under the countdown. Desktop: shades the left, where the title and countdown sit. */}
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-night/75 to-transparent lg:hidden" />
-        <div className="absolute inset-0 bg-linear-to-r from-midnight/75 via-midnight/30 via-45% to-transparent to-70% max-lg:hidden" />
+        <div className="absolute inset-0 bg-linear-to-r from-midnight/75 via-midnight/30 via-40% to-transparent to-60% max-lg:hidden" />
+        <div className="absolute inset-0 bg-linear-to-l from-midnight/70 via-midnight/25 via-25% to-transparent to-45% max-lg:hidden" />
       </div>
       <div className="snow -z-10" aria-hidden="true" />
 
-      <div className="wrap grid flex-1 grid-cols-1 content-between gap-8 pb-[calc(100lvh-100svh+env(safe-area-inset-bottom)+2rem)] pt-[max(clamp(24px,5dvh,48px),calc(env(safe-area-inset-top)+16px))] lg:grid-cols-[minmax(0,min(38vw,560px,66vh))_1fr] lg:grid-rows-[1fr_auto] lg:content-stretch lg:gap-x-16 lg:gap-y-10 lg:py-10">
-        <div className="flex flex-col items-center text-center lg:items-start lg:self-end lg:text-left">
+      <div className="wrap grid flex-1 grid-cols-1 content-between gap-8 pb-[calc(100lvh-100svh+env(safe-area-inset-bottom)+2rem)] pt-[max(clamp(24px,5dvh,48px),calc(env(safe-area-inset-top)+16px))] lg:mx-[clamp(40px,4vw,80px)] lg:w-auto lg:grid-cols-[minmax(0,min(38vw,780px,80vh))_1fr] lg:grid-rows-[1fr_auto] lg:content-stretch lg:gap-x-16 lg:gap-y-10 lg:py-10">
+        <div className="flex flex-col items-center text-center lg:items-start lg:self-center lg:text-left">
           {/* A Z to read along: The at the left over the hat, Escape at the right, ending under the last s (the word's
               box runs 4% past it). % margins and padding follow the word's width; mb clears the beard hanging off the a. */}
           <h1 aria-label="The Christmas Escape" className="w-full font-festive leading-none">
@@ -76,10 +80,33 @@ export default function Hero() {
           </h1>
         </div>
 
-        {/* The lead line sits with the countdown at the foot: on phones both centred on the darkened snow, on desktop left-aligned under the title. */}
-        <div className="flex flex-col gap-6 max-lg:items-center max-lg:text-center lg:col-start-1 lg:row-start-2 lg:self-start">
-          <p data-rise className="max-w-[22ch] self-center text-center text-[clamp(1.625rem,1.3rem+1vw,2.25rem)] leading-[1.25] text-pretty text-white lg:max-w-[26ch] lg:self-start lg:text-left lg:text-[clamp(1.25rem,0.8rem+0.7vw,1.75rem)]">Live music, magic, games and Santa himself, for the whole family.</p>
-          <Countdown data-rise className="flex w-full flex-col gap-3" />
+        {/* Phones: the lead line and countdown stand together, centred on the darkened snow. Desktop: the wrapper dissolves
+            (contents), the lead line takes the right column over its own shade and the countdown the bottom left. */}
+        <div className="flex flex-col gap-6 max-lg:items-center max-lg:text-center lg:contents">
+          <p data-rise className="max-w-[22ch] self-center text-center text-[clamp(1.625rem,1.3rem+1vw,2.25rem)] leading-[1.25] text-pretty text-white lg:col-start-2 lg:row-start-1 lg:max-w-[18ch] lg:self-end xl:self-center lg:justify-self-end lg:text-right lg:text-[clamp(1.75rem,0.6rem+1.6vw,2.75rem)] lg:leading-[1.15]">Live music, magic, games and Santa himself, for the whole family.</p>
+          <Countdown data-rise className="flex w-full flex-col gap-3 lg:hidden" />
+        </div>
+
+        {/* Desktop: the ticket. When, where, the countdown and the one action, split by dashed perforations on frosted
+            night blue. Phones keep their own countdown above (this whole strip is display:none there, so one timer runs). */}
+        <div data-rise className="flex items-center divide-x divide-dashed divide-snow/25 rounded-[28px] border border-snow/15 bg-night/65 py-5 backdrop-blur-md max-lg:hidden lg:col-span-2 lg:row-start-2 [&>*]:px-[clamp(20px,2.2vw,40px)]">
+          <div>
+            <p className="text-[0.9375rem] font-medium text-white/80">When</p>
+            <p className="mt-1 whitespace-nowrap font-night text-[clamp(1.375rem,0.6rem+1.1vw,2rem)] font-bold leading-[1.1] tracking-[-0.02em]">25–27 Dec</p>
+            <p className="mt-1 whitespace-nowrap text-[0.9375rem] text-white/80">{EVENT.time}</p>
+          </div>
+          <div>
+            <p className="text-[0.9375rem] font-medium text-white/80">Where</p>
+            <p className="mt-1 whitespace-nowrap font-night text-[clamp(1.375rem,0.6rem+1.1vw,2rem)] font-bold leading-[1.1] tracking-[-0.02em]">{EVENT.venue}</p>
+            <p className="mt-1 whitespace-nowrap text-[0.9375rem] text-white/80">{EVENT.entry.split(',')[0]}</p>
+          </div>
+          {/* The digits follow the bar's width here (2.25rem at 1024px up to 3.5rem), centred in the space between where and the button. */}
+          <div className="flex flex-1 justify-center">
+            <Countdown className="flex flex-col gap-2 [&_b]:text-[clamp(1.75rem,0.2rem+2.6vw,3.5rem)]" />
+          </div>
+          <div className="flex justify-end">
+            <button type="button" onClick={() => addToCalendar()} className="btn btn-primary whitespace-nowrap [--bd-b:var(--color-red)] [--bg-b:var(--color-red)] [--fg-b:var(--color-snow)] [--fg-h:var(--color-red)]"><Roll>Add to calendar</Roll></button>
+          </div>
         </div>
       </div>
     </section>
