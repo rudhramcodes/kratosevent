@@ -65,6 +65,8 @@
   img { max-width: 100%; display: block; }
   a { color: inherit; }
   button { font: inherit; color: inherit; }
+  /* Every button shows the hand; a disabled one does not. */
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary { cursor: pointer; }
 }
 
 @layer components {
@@ -116,6 +118,13 @@
   .on-light .btn-secondary { --bg-b: transparent; --fg-b: var(--color-ink); --bd-b: var(--color-ink); --fill: var(--color-ink); --fg-h: var(--color-cream); }
   .on-light :focus-visible { outline-color: var(--color-red); }
   .btn[data-done] { --bg-b: var(--color-pine); --bd-b: var(--color-pine); --fg-b: var(--color-snow); --fill: var(--color-pine); --fg-h: var(--color-snow); }
+
+  /* Venue photo preview (Club.jsx): the page behind stays put; the photo fades and settles in (not under reduced motion). */
+  html:has(dialog.lightbox[open]) { overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox-img { animation: lightbox-in 220ms var(--ease-soft) both; }
+  }
+  @keyframes lightbox-in { from { opacity: 0; transform: scale(0.96); } }
 
   /* Word masks for heading reveals (lib/reveals.js). Padding keeps serif tails inside the mask. */
   .rw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.06em 0.1em; margin: 0 -0.06em -0.1em; }

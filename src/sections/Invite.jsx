@@ -46,14 +46,14 @@ export default function Invite() {
         .set(flap, { zIndex: 1 }, 0.7)
         .to(card, { y: () => -box().height * 0.8, duration: 1, ease: 'power2.out' }, 1.2)
         .set(card, { zIndex: 6 }, 2.2)
-        .to(card, { y: 32, scale: () => Math.min(1, (innerHeight - 112) / card.offsetHeight), duration: 1.2, ease: 'power2.inOut' }, 2.2)
+        .to(card, { y: 32, scale: () => Math.min(1, (innerHeight - 160) / card.offsetHeight), duration: 1.2, ease: 'power2.inOut' }, 2.2)
         .to(env, { y: () => innerHeight * 0.7, autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 2.2)
         .from('[data-card-action]', { y: 16, autoAlpha: 0, stagger: 0.1, duration: 0.4 }, 3.1)
     })
   })
 
   return (
-    <section id="invite" ref={root} data-open className="on-dark relative overflow-hidden bg-midnight text-snow">
+    <section id="invite" ref={root} data-open className="on-dark relative overflow-hidden bg-midnight pb-12 text-snow">
       <div className="snow" />
       <div className="wrap relative pt-24 md:pt-32">
         <p className="t-label text-pop">For you and yours</p>
