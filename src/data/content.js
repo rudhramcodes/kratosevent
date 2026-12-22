@@ -79,7 +79,7 @@ export const ACTIVITIES = [
   { cat: 'art', name: 'Sketch Artist', text: 'Sit for a quick portrait to take home.', nights: ALL, img: U('1589637458063-7b054f0c18ab') },
   { cat: 'art', name: 'Balloon Art', text: 'Animals, swords and crowns, twisted from balloons.', nights: [0], img: '/images/balloon-art.avif', pos: '50% 0%' },
   { cat: 'art', name: 'Nail Art', text: 'A little festive sparkle on your nails.', nights: [0], img: '/images/nail-art.avif' },
-  { cat: 'art', name: 'Lakh Chudi', text: 'Bangles made fresh, right in front of you.', nights: [0], img: U('1724720790533-160d6280fd81') },
+  { cat: 'art', name: 'Lakh Chudi', text: 'Bangles made fresh, right in front of you.', nights: [0], img: '/images/lakh-chudi.avif' },
   { cat: 'art', name: 'Hair Braiding', text: 'Braids and beads, done on the spot.', nights: [1], img: '/images/hair-braiding.avif', pos: '50% 45%' },
   { cat: 'art', name: 'Tattoo Art', text: 'Pick a design to wear home.', nights: [1], img: '/images/tattoo-art.avif', pos: '50% 0%' },
   { cat: 'art', name: 'Pottery', text: 'Get your hands in the clay and shape a pot.', nights: [1, 2], img: '/images/pottery.avif', pos: '50% 100%' },
@@ -92,7 +92,7 @@ export const ACTIVITIES = [
   { cat: 'games', name: 'Maze Runner', text: 'Find your way through the maze and out the other side.', nights: ALL, img: '/images/maze-runner.avif' },
 
   { cat: 'roaming', name: 'Moving Magician', text: 'Close-up tricks, right where you stand.', nights: ALL, img: '/images/moving-magician.avif', pos: '50% 85%' },
-  { cat: 'roaming', name: 'Clown', text: 'Tricks, jokes and surprises for the little ones.', nights: [0, 2], img: U('1601513445637-997d743ac760') },
+  { cat: 'roaming', name: 'Clown', text: 'Tricks, jokes and surprises for the little ones.', nights: [0, 2], img: '/images/clown.avif' },
   { cat: 'roaming', name: 'Juggler', text: 'Balls, pins and rings, all in the air.', nights: [0, 2], img: '/images/juggler.avif' },
   { cat: 'roaming', name: 'Comedy', text: 'A comic walking the crowd.', nights: [0, 2], img: '/images/comedy.avif' },
   { cat: 'roaming', name: 'Digital Magic', text: 'Magic that happens on a screen in your hands.', nights: [0, 2], img: '/images/digital-magic.avif', pos: '50% 100%' },
