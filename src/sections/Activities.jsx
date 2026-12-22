@@ -5,15 +5,17 @@ import { photoProps } from '../lib/photos'
 import { ACTIVITIES, CATEGORIES, NIGHTS } from '../data/content'
 
 const SIZES = '(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw'
+const WIDE_SIZES = SIZES.replace('50vw', '100vw')
 const RATIO = 5 / 4 // the cards are 4:5 portraits
 const DAY = NIGHTS.map((n) => n.date.slice(0, 2))
 const when = (nights) => (nights.length === NIGHTS.length ? 'All nights' : nights.map((n) => DAY[n]).join(' · ') + ' Dec')
 
 // One thing to do: its photo fills the card, the name and a line about it sit on the blurred caption.
-function Card({ a, eager = false, className = '', ...rest }) {
+// wide: alone in the last row of the phones' two columns, so it fills the row (a.wide: which part of the photo shows then).
+function Card({ a, eager = false, wide = false, className = '', ...rest }) {
   return (
-    <li data-card={eager ? undefined : ''} className={`relative isolate aspect-[4/5] overflow-hidden rounded-[24px] bg-snow/[0.06] text-snow ${className}`} {...rest}>
-      <img {...photoProps(a.img, SIZES, RATIO)} alt="" draggable="false" loading={eager ? 'eager' : 'lazy'} decoding="async" onError={(e) => { e.currentTarget.hidden = true }} style={a.pos ? { objectPosition: a.pos } : undefined} className="absolute inset-0 size-full object-cover" />
+    <li data-card={eager ? undefined : ''} className={`relative isolate aspect-[4/5] overflow-hidden rounded-[24px] bg-snow/[0.06] text-snow ${wide ? 'max-md:col-span-2 max-md:aspect-[3/2]' : ''} ${className}`} {...rest}>
+      <img {...photoProps(a.img, wide ? WIDE_SIZES : SIZES, RATIO)} alt="" draggable="false" loading={eager ? 'eager' : 'lazy'} decoding="async" onError={(e) => { e.currentTarget.hidden = true }} style={{ '--pos': a.pos, '--wide': a.wide }} className={`absolute inset-0 size-full object-cover object-(--pos) ${wide ? 'max-md:object-[var(--wide,var(--pos))]' : ''}`} />
       <span className="absolute left-3 top-3 z-[1] rounded-full bg-snow px-2.5 py-1 text-[0.75rem] font-bold leading-none text-ink tabular-nums">{when(a.nights)}</span>
       <div className="absolute inset-x-0 bottom-0 z-[1] px-3.5 pb-3 sm:px-4 sm:pb-4">
         <div aria-hidden="true" className="frost"><i /><i /><i /></div>
@@ -200,7 +202,7 @@ export default function Activities() {
               </h3>
               {c.id === 'mascots' && items.length > 4 ? <Marquee items={items} /> : (
                 <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
-                  {items.map((a) => <Card key={a.name} a={a} />)}
+                  {items.map((a, i) => <Card key={a.name} a={a} wide={i === items.length - 1 && i % 2 === 0} />)}
                 </ul>
               )}
             </div>

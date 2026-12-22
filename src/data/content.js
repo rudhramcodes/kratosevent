@@ -74,7 +74,7 @@ export const ACTIVITIES = [
   { cat: 'mascots', name: 'Jerry', text: 'Still one step ahead.', nights: [1], img: '/images/mascot-jerry.avif' },
   { cat: 'mascots', name: 'Spike', text: 'Keeping the peace, mostly.', nights: [1], img: '/images/mascot-spike.avif' },
   { cat: 'mascots', name: 'Panda', text: 'Say hello on the last night.', nights: [2], img: '/images/mascot-panda.avif' },
-  { cat: 'mascots', name: 'Mickey & Minnie', text: 'The famous pair, here for photos.', nights: [2], img: '/images/mascot-mickey.avif' },
+  { cat: 'mascots', name: 'Mickey & Minnie', text: 'The famous pair, here for photos.', nights: [2], img: '/images/mascot-mickey.avif', wide: '50% 32%' },
 
   { cat: 'art', name: 'Sketch Artist', text: 'Sit for a quick portrait to take home.', nights: ALL, img: U('1589637458063-7b054f0c18ab') },
   { cat: 'art', name: 'Balloon Art', text: 'Animals, swords and crowns, twisted from balloons.', nights: [0], img: '/images/balloon-art.avif', pos: '50% 0%' },
@@ -95,10 +95,10 @@ export const ACTIVITIES = [
   { cat: 'roaming', name: 'Clown', text: 'Tricks, jokes and surprises for the little ones.', nights: [0, 2], img: '/images/clown.avif' },
   { cat: 'roaming', name: 'Juggler', text: 'Balls, pins and rings, all in the air.', nights: [0, 2], img: '/images/juggler.avif' },
   { cat: 'roaming', name: 'Comedy', text: 'A comic walking the crowd.', nights: [0, 2], img: '/images/comedy.avif' },
-  { cat: 'roaming', name: 'Digital Magic', text: 'Magic that happens on a screen in your hands.', nights: [0, 2], img: '/images/digital-magic.avif', pos: '50% 100%' },
+  { cat: 'roaming', name: 'Digital Magic', text: 'Magic that happens on a screen in your hands.', nights: [0, 2], img: '/images/digital-magic.avif', pos: '50% 100%', wide: '50% 37%' },
   { cat: 'roaming', name: 'Bubble Art', text: 'Bubbles big enough to stand inside.', nights: [1], img: '/images/bubble-art.avif', pos: '50% 20%' },
 
-  { cat: 'rides', name: 'Train Ride', text: 'All aboard for a ride around the grounds.', nights: [1, 2], img: '/images/train-ride.avif' },
+  { cat: 'rides', name: 'Train Ride', text: 'All aboard for a ride around the grounds.', nights: [1, 2], img: '/images/train-ride.avif', wide: '50% 27%' },
 ]
 
 export const FAQ = [
