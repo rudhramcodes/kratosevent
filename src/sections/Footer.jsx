@@ -20,7 +20,7 @@ export default function Footer() {
   })
 
   return (
-    <footer id="contact" ref={root} className="on-dark overflow-hidden bg-night pt-[clamp(88px,10vw,140px)] text-snow">
+    <footer id="contact" ref={root} className="on-dark overflow-hidden bg-midnight pt-[clamp(88px,10vw,140px)] text-snow">
       <div className="wrap flex flex-wrap items-end justify-between gap-8">
         <div>
           <p className="t-label text-pop">See you there</p>
@@ -52,7 +52,7 @@ export default function Footer() {
               {[...'Merry'].map((ch, i) => <span key={i} className="inline-block overflow-hidden align-bottom"><span data-letter className="inline-block">{ch}</span></span>)}
             </span>
           </span>
-          <span data-xmas aria-hidden="true" className="absolute bottom-[14%] left-[14%] font-festive text-[clamp(2.25rem,10vw,10rem)] leading-none text-gold [paint-order:stroke_fill] [-webkit-text-stroke:0.08em_var(--color-night)]">Christmas</span>
+          <span data-xmas aria-hidden="true" className="absolute bottom-[14%] left-[14%] font-festive text-[clamp(2.25rem,10vw,10rem)] leading-none text-gold [paint-order:stroke_fill] [-webkit-text-stroke:0.08em_var(--color-midnight)]">Christmas</span>
         </p>
       </div>
 
