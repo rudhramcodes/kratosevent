@@ -19,27 +19,27 @@ const U = (id) => `https://images.unsplash.com/photo-${id}`
 // featured: the night's main show gets the tall card. badge: the small white pill on the card.
 export const NIGHTS = [
   {
-    id: 'd1', date: '25 Dec', weekday: 'Friday', title: 'Bunny Live', anchor: 'Urmika', tone: '#123f2f', decor: 'santa-dj',
+    id: 'd1', date: '25 Dec', weekday: 'Friday', title: 'Bunny Live', anchor: 'Urmika', tone: '#123f2f',
     acts: [
-      { name: 'Bunny Percussionist', by: 'Live percussion: darbuka, djembe and drums', kind: 'Live percussion', featured: true, badge: 'Main show', decor: 'santa-dj', img: '/images/bunny-1-suit.avif', pos: '50% 20%' },
-      { name: 'DJ Zubin', by: 'On the decks all night', kind: 'Live DJ set', decor: 'bells', img: U('1758944966810-9785cfbf4486') },
-      { name: 'Rancho', by: 'On the main stage', kind: 'Stage act', decor: 'star', img: U('1580188928585-0ef5c1a5c4dd') },
-      { name: 'Mimicry', by: 'Voices you know, from one man', kind: 'Stage act', decor: 'hat', img: U('1485579149621-3123dd979885') },
-      { name: 'Magic Show', by: 'On the main stage', kind: 'Magic', decor: 'star', img: '/images/magic-show.avif', pos: '50% 45%' },
+      { name: 'Bunny Percussionist', by: 'Live percussion: darbuka, djembe and drums', kind: 'Live percussion', featured: true, badge: 'Main show', img: '/images/bunny-1-suit.avif', pos: '50% 20%' },
+      { name: 'DJ Zubin', by: 'On the decks all night', kind: 'Live DJ set', img: U('1758944966810-9785cfbf4486') },
+      { name: 'Rancho', by: 'On the main stage', kind: 'Stage act', img: U('1580188928585-0ef5c1a5c4dd') },
+      { name: 'Mimicry', by: 'Voices you know, from one man', kind: 'Stage act', img: U('1485579149621-3123dd979885') },
+      { name: 'Magic Show', by: 'On the main stage', kind: 'Magic', img: '/images/magic-show.avif', pos: '50% 45%' },
     ],
   },
   {
-    id: 'd2', date: '26 Dec', weekday: 'Saturday', title: 'Mehmaan Live', anchor: 'Urmika', tone: '#6e1714', decor: 'elf',
+    id: 'd2', date: '26 Dec', weekday: 'Saturday', title: 'Mehmaan Live', anchor: 'Urmika', tone: '#6e1714',
     acts: [
-      { name: 'Mehmaan Band', by: 'Live band performance', kind: 'Live band', featured: true, badge: 'Main show', decor: 'elf', img: '/images/mehmaan-band.avif', pos: '50% 62%' },
-      { name: 'DJ Deni', by: 'On the decks all night', kind: 'Live DJ set', decor: 'bauble', img: U('1470225620780-dba8ba36b745') },
+      { name: 'Mehmaan Band', by: 'Live band performance', kind: 'Live band', featured: true, badge: 'Main show', img: '/images/mehmaan-band.avif', pos: '50% 62%' },
+      { name: 'DJ Deni', by: 'On the decks all night', kind: 'Live DJ set', img: U('1470225620780-dba8ba36b745') },
     ],
   },
   {
-    id: 'd3', date: '27 Dec', weekday: 'Sunday', title: 'NoteBook Live', anchor: 'Kirti', tone: '#111a2d', decor: 'reindeer',
+    id: 'd3', date: '27 Dec', weekday: 'Sunday', title: 'NoteBook Live', anchor: 'Kirti', tone: '#111a2d',
     acts: [
-      { name: 'The NoteBook Band', by: 'From Jaipur. Where notes become stories', kind: 'Live band', featured: true, badge: 'Main show', decor: 'reindeer', img: '/images/notebook-1-band.avif', pos: '50% 30%' },
-      { name: 'DJ Deni', by: 'On the decks all night', kind: 'Live DJ set', decor: 'gingerbread', img: U('1470225620780-dba8ba36b745') },
+      { name: 'The NoteBook Band', by: 'From Jaipur. Where notes become stories', kind: 'Live band', featured: true, badge: 'Main show', img: '/images/notebook-1-band.avif', pos: '50% 30%' },
+      { name: 'DJ Deni', by: 'On the decks all night', kind: 'Live DJ set', img: U('1470225620780-dba8ba36b745') },
     ],
   },
 ]

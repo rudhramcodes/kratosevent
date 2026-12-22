@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Decor from '../components/Decor'
 import Roll from '../components/Roll'
 import { gsap, ScrollTrigger, scrollToId, SCRUB } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
@@ -37,18 +36,7 @@ function ActCard({ act, night, i }) {
   const big = act.featured
   return (
     <article className={`relative isolate overflow-hidden rounded-[28px] text-snow ${big ? 'aspect-[4/5]' : 'aspect-[5/4] sm:aspect-[16/11]'}`} style={{ background: night.tone }}>
-      {act.img ? (
-        <Photo src={act.img} ratio={cardRatio(act)} pos={act.pos} />
-      ) : (
-        <>
-          <div className="snow" />
-          <Decor
-            name={act.decor ?? night.decor}
-            imgClassName="h-full w-auto max-w-none"
-            className={`absolute left-1/2 -translate-x-1/2 [&_picture]:block [&_picture]:h-full ${big ? 'top-[7%] h-[58%]' : 'top-[8%] h-[50%]'}`}
-          />
-        </>
-      )}
+      <Photo src={act.img} ratio={cardRatio(act)} pos={act.pos} />
 
       {act.badge && (
         <span className="absolute left-4 top-4 z-[1] inline-flex items-center gap-1.5 rounded-full bg-snow px-3 py-1.5 text-[0.8125rem] font-bold leading-none text-ink">
