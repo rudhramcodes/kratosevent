@@ -19,27 +19,27 @@ const U = (id) => `https://images.unsplash.com/photo-${id}`
 // featured: the night's main show gets the tall card. badge: the small white pill on the card.
 export const NIGHTS = [
   {
-    id: 'd1', date: '25 Dec', weekday: 'Friday', title: 'Bunny Live', anchor: 'Urmika', tone: '#123f2f', decor: 'santa-dj',
+    id: 'd1', date: '25 Dec', weekday: 'Friday', title: 'Bunny Live', anchor: 'Urmika', tone: '#123f2f',
     acts: [
-      { name: 'Bunny Percussionist', by: 'Live percussion: darbuka, djembe and drums', kind: 'Live percussion', featured: true, badge: 'Main show', decor: 'santa-dj', img: '/images/bunny-1-suit.avif', pos: '50% 20%' },
-      { name: 'DJ Zubin', by: 'On the decks all night', kind: 'Live DJ set', decor: 'bells', img: U('1758944966810-9785cfbf4486') },
-      { name: 'Rancho', by: 'On the main stage', kind: 'Stage act', decor: 'star', img: U('1580188928585-0ef5c1a5c4dd') },
-      { name: 'Mimicry', by: 'Voices you know, from one man', kind: 'Stage act', decor: 'hat', img: U('1485579149621-3123dd979885') },
-      { name: 'Magic Show', by: 'On the main stage', kind: 'Magic', decor: 'star', img: '/images/magic-show.avif', pos: '50% 45%' },
+      { name: 'Bunny Percussionist', by: 'Live percussion: darbuka, djembe and drums', kind: 'Live percussion', featured: true, badge: 'Main show', img: '/images/bunny-1-suit.avif', pos: '50% 20%' },
+      { name: 'DJ Zubin', by: 'On the decks all night', kind: 'Live DJ set', img: U('1758944966810-9785cfbf4486') },
+      { name: 'Rancho', by: 'On the main stage', kind: 'Stage act', img: U('1580188928585-0ef5c1a5c4dd') },
+      { name: 'Mimicry', by: 'Voices you know, from one man', kind: 'Stage act', img: U('1485579149621-3123dd979885') },
+      { name: 'Magic Show', by: 'On the main stage', kind: 'Magic', img: '/images/magic-show.avif', pos: '50% 45%' },
     ],
   },
   {
-    id: 'd2', date: '26 Dec', weekday: 'Saturday', title: 'Mehmaan Live', anchor: 'Urmika', tone: '#6e1714', decor: 'elf',
+    id: 'd2', date: '26 Dec', weekday: 'Saturday', title: 'Mehmaan Live', anchor: 'Urmika', tone: '#6e1714',
     acts: [
-      { name: 'Mehmaan Band', by: 'Live band performance', kind: 'Live band', featured: true, badge: 'Main show', decor: 'elf', img: '/images/mehmaan-band.avif', pos: '50% 62%' },
-      { name: 'DJ Deni', by: 'On the decks all night', kind: 'Live DJ set', decor: 'bauble', img: U('1470225620780-dba8ba36b745') },
+      { name: 'Mehmaan Band', by: 'Live band performance', kind: 'Live band', featured: true, badge: 'Main show', img: '/images/mehmaan-band.avif', pos: '50% 62%' },
+      { name: 'DJ Deni', by: 'On the decks all night', kind: 'Live DJ set', img: U('1470225620780-dba8ba36b745') },
     ],
   },
   {
-    id: 'd3', date: '27 Dec', weekday: 'Sunday', title: 'NoteBook Live', anchor: 'Kirti', tone: '#111a2d', decor: 'reindeer',
+    id: 'd3', date: '27 Dec', weekday: 'Sunday', title: 'NoteBook Live', anchor: 'Kirti', tone: '#111a2d',
     acts: [
-      { name: 'The NoteBook Band', by: 'From Jaipur. Where notes become stories', kind: 'Live band', featured: true, badge: 'Main show', decor: 'reindeer', img: '/images/notebook-1-band.avif', pos: '50% 30%' },
-      { name: 'DJ Deni', by: 'On the decks all night', kind: 'Live DJ set', decor: 'gingerbread', img: U('1470225620780-dba8ba36b745') },
+      { name: 'The NoteBook Band', by: 'From Jaipur. Where notes become stories', kind: 'Live band', featured: true, badge: 'Main show', img: '/images/notebook-1-band.avif', pos: '50% 30%' },
+      { name: 'DJ Deni', by: 'On the decks all night', kind: 'Live DJ set', img: U('1470225620780-dba8ba36b745') },
     ],
   },
 ]
@@ -67,9 +67,14 @@ export const CATEGORIES = [
 const ALL = [0, 1, 2]
 export const ACTIVITIES = [
   { cat: 'mascots', name: 'Santa', text: 'Here all three nights. Bring your camera.', nights: ALL, img: '/images/santa-mascot.avif' },
-  { cat: 'mascots', name: 'Cocomelon, Gorilla & Fuku', text: 'Hugs, high fives and photos.', nights: [0], img: U('1788164051622-0bd84ac3839c') },
-  { cat: 'mascots', name: 'Tom, Jerry & Spike', text: 'The chase comes to the party.', nights: [1], img: U('1788164087769-f315f0488cba') },
-  { cat: 'mascots', name: 'Panda, Mickey & Minnie', text: 'Say hello on the last night.', nights: [2], img: U('1765445206123-b9fb4ed0405a') },
+  { cat: 'mascots', name: 'Cocomelon', text: 'Waves, hugs and photos.', nights: [0], img: '/images/mascot-cocomelon.avif' },
+  { cat: 'mascots', name: 'Gorilla', text: 'Big, loud and up for high fives.', nights: [0], img: '/images/mascot-gorilla.avif' },
+  { cat: 'mascots', name: 'Fuku', text: 'A soft bear hug for every kid.', nights: [0], img: '/images/mascot-fuku.avif' },
+  { cat: 'mascots', name: 'Tom', text: 'Still chasing Jerry.', nights: [1], img: '/images/mascot-tom.avif' },
+  { cat: 'mascots', name: 'Jerry', text: 'Still one step ahead.', nights: [1], img: '/images/mascot-jerry.avif' },
+  { cat: 'mascots', name: 'Spike', text: 'Keeping the peace, mostly.', nights: [1], img: '/images/mascot-spike.avif' },
+  { cat: 'mascots', name: 'Panda', text: 'Say hello on the last night.', nights: [2], img: '/images/mascot-panda.avif' },
+  { cat: 'mascots', name: 'Mickey & Minnie', text: 'The famous pair, here for photos.', nights: [2], img: '/images/mascot-mickey.avif' },
 
   { cat: 'art', name: 'Sketch Artist', text: 'Sit for a quick portrait to take home.', nights: ALL, img: U('1589637458063-7b054f0c18ab') },
   { cat: 'art', name: 'Balloon Art', text: 'Animals, swords and crowns, twisted from balloons.', nights: [0], img: '/images/balloon-art.avif', pos: '50% 0%' },

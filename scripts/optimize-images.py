@@ -12,10 +12,6 @@ RAW, OUT = ROOT / 'images-raw', ROOT / 'public/decor'
 
 # site name -> (raw file, max width in px; ~2x the biggest size it is shown at)
 FILES = {
-    'reindeer':     ('Cheerful Rudolph with Golden Bells.png', 720),
-    'elf':          ('Cheerful Christmas Elf Waving.png', 720),
-    'santa-dj':     ('Santa DJ Holiday Party.png', 1000),
-    'star':         ('Glowing Golden Star Ornament.png', 360),
     'bauble':       ('Reflective Red Christmas Ornament with Gold Cap.png', 300),
     'hat':          ('Photorealistic Santa Hat Cutout.png', 320),
     'bells':        ('Golden Christmas Bells with Velvet Bow.png', 280),
