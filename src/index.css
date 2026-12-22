@@ -217,3 +217,8 @@
   .snow { display: none; }
   [data-fit], [data-fit] * { transition: none !important; }
 }
+
+/* Mascot marquee: drag sideways by hand, the page still scrolls up and down over it. */
+.marquee { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.marquee[data-drag] { cursor: grabbing; }
+.marquee img { pointer-events: none; }

@@ -67,9 +67,14 @@ export const CATEGORIES = [
 const ALL = [0, 1, 2]
 export const ACTIVITIES = [
   { cat: 'mascots', name: 'Santa', text: 'Here all three nights. Bring your camera.', nights: ALL, img: '/images/santa-mascot.avif' },
-  { cat: 'mascots', name: 'Cocomelon, Gorilla & Fuku', text: 'Hugs, high fives and photos.', nights: [0], img: U('1788164051622-0bd84ac3839c') },
-  { cat: 'mascots', name: 'Tom, Jerry & Spike', text: 'The chase comes to the party.', nights: [1], img: U('1788164087769-f315f0488cba') },
-  { cat: 'mascots', name: 'Panda, Mickey & Minnie', text: 'Say hello on the last night.', nights: [2], img: U('1765445206123-b9fb4ed0405a') },
+  { cat: 'mascots', name: 'Cocomelon', text: 'Waves, hugs and photos.', nights: [0], img: '/images/mascot-cocomelon.avif' },
+  { cat: 'mascots', name: 'Gorilla', text: 'Big, loud and up for high fives.', nights: [0], img: '/images/mascot-gorilla.avif' },
+  { cat: 'mascots', name: 'Fuku', text: 'A soft bear hug for every kid.', nights: [0], img: '/images/mascot-fuku.avif' },
+  { cat: 'mascots', name: 'Tom', text: 'Still chasing Jerry.', nights: [1], img: '/images/mascot-tom.avif' },
+  { cat: 'mascots', name: 'Jerry', text: 'Still one step ahead.', nights: [1], img: '/images/mascot-jerry.avif' },
+  { cat: 'mascots', name: 'Spike', text: 'Keeping the peace, mostly.', nights: [1], img: '/images/mascot-spike.avif' },
+  { cat: 'mascots', name: 'Panda', text: 'Say hello on the last night.', nights: [2], img: '/images/mascot-panda.avif' },
+  { cat: 'mascots', name: 'Mickey & Minnie', text: 'The famous pair, here for photos.', nights: [2], img: '/images/mascot-mickey.avif' },
 
   { cat: 'art', name: 'Sketch Artist', text: 'Sit for a quick portrait to take home.', nights: ALL, img: U('1589637458063-7b054f0c18ab') },
   { cat: 'art', name: 'Balloon Art', text: 'Animals, swords and crowns, twisted from balloons.', nights: [0], img: U('1561074666-aa94bbcda3d4') },

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { photoProps } from '../lib/photos'
@@ -10,10 +10,10 @@ const DAY = NIGHTS.map((n) => n.date.slice(0, 2))
 const when = (nights) => (nights.length === NIGHTS.length ? 'All nights' : nights.map((n) => DAY[n]).join(' · ') + ' Dec')
 
 // One thing to do: its photo fills the card, the name and a line about it sit on the blurred caption.
-function Card({ a }) {
+function Card({ a, eager = false, className = '', ...rest }) {
   return (
-    <li data-card className="relative isolate aspect-[4/5] overflow-hidden rounded-[24px] bg-snow/[0.06] text-snow">
-      <img {...photoProps(a.img, SIZES, RATIO)} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} className="absolute inset-0 size-full object-cover" />
+    <li data-card={eager ? undefined : ''} className={`relative isolate aspect-[4/5] overflow-hidden rounded-[24px] bg-snow/[0.06] text-snow ${className}`} {...rest}>
+      <img {...photoProps(a.img, SIZES, RATIO)} alt="" draggable="false" loading={eager ? 'eager' : 'lazy'} decoding="async" onError={(e) => { e.currentTarget.hidden = true }} className="absolute inset-0 size-full object-cover" />
       <span className="absolute left-3 top-3 z-[1] rounded-full bg-snow px-2.5 py-1 text-[0.75rem] font-bold leading-none text-ink tabular-nums">{when(a.nights)}</span>
       <div className="absolute inset-x-0 bottom-0 z-[1] px-3.5 pb-3 sm:px-4 sm:pb-4">
         <div aria-hidden="true" className="frost"><i /><i /><i /></div>
@@ -21,6 +21,129 @@ function Card({ a }) {
         <p className="mt-1 line-clamp-2 text-pretty text-[0.8125rem] leading-snug text-snow/80 max-sm:hidden">{a.text}</p>
       </div>
     </li>
+  )
+}
+
+const SPEED = 36 // px a second while it slides on its own
+const RESUME = 900 // ms after a hand gesture before it slides again
+const FRICTION = 325 // ms: how quickly a fling slows down (iOS-like)
+
+// A row that slides on its own and loops forever, and can be swiped, dragged or trackpad-scrolled by hand.
+// It moves one transformed track (no scrolling), so every frame is a compositor move with no layout or repaint,
+// and the position wraps by one copy's width, so there is no end to run into and no blank gap, however fast it goes.
+function Marquee({ items }) {
+  const box = useRef(null)
+  const track = useRef(null)
+
+  useEffect(() => {
+    const el = box.current, tr = track.current
+    const auto = matchMedia(MOTION_OK).matches
+    const hoverable = matchMedia('(hover: hover)').matches
+    let L = 1 // one copy's width
+    let x = 0, shown = -1 // position, and the last one written
+    let autoV = 0, fling = 0 // px/s
+    let last = 0, raf = 0, running = false
+    let held = false, waitUntil = 0
+    let id = null, sx = 0, sy = 0, px = 0, pt = 0, dragging = false, vx = 0
+
+    const measure = () => { L = tr.children[items.length].offsetLeft - tr.children[0].offsetLeft || 1 }
+    const draw = () => {
+      const p = ((x % L) + L) % L
+      if (Math.abs(p - shown) < 0.01) return
+      shown = p
+      tr.style.transform = `translate3d(${-p}px,0,0)`
+    }
+    const frame = (t) => {
+      raf = requestAnimationFrame(frame)
+      const dt = last ? Math.min(t - last, 64) : 16
+      last = t
+      if (!held) {
+        // Ease in and out of the auto slide instead of starting and stopping dead.
+        // :hover is read, not tracked with enter/leave events, which can be missed (a drag that ends off the row).
+        const target = auto && !(hoverable && el.matches(':hover')) && t > waitUntil ? SPEED : 0
+        autoV += (target - autoV) * (1 - Math.exp(-dt / 280))
+        fling *= Math.exp(-dt / FRICTION)
+        if (Math.abs(fling) < 2) fling = 0
+        x += ((autoV + fling) * dt) / 1000
+      }
+      draw()
+    }
+    const start = () => { if (!running) { running = true; last = 0; raf = requestAnimationFrame(frame) } }
+    const stop = () => { running = false; cancelAnimationFrame(raf) }
+    const rest = () => { waitUntil = performance.now() + RESUME }
+
+    // Hand: horizontal drags move it; vertical ones are left to the page (touch-action: pan-y).
+    const down = (e) => {
+      if (e.button > 0 || id !== null) return
+      id = e.pointerId; sx = px = e.clientX; sy = e.clientY; pt = e.timeStamp; dragging = false; vx = 0
+      held = true; fling = 0; autoV = 0
+    }
+    const move = (e) => {
+      if (e.pointerId !== id) return
+      if (!dragging) {
+        const dx = e.clientX - sx, dy = e.clientY - sy
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
+        if (Math.abs(dy) > Math.abs(dx)) return end(e) // a page scroll, not ours
+        dragging = true
+        el.setPointerCapture(id)
+        el.dataset.drag = ''
+      }
+      const dt = Math.max(e.timeStamp - pt, 1), d = e.clientX - px
+      vx = vx * 0.6 + (-d / dt) * 1000 * 0.4 // smoothed px/s, for the fling
+      x -= d; px = e.clientX; pt = e.timeStamp
+      draw()
+    }
+    const end = (e) => {
+      if (e.pointerId !== id) return
+      if (dragging && e.timeStamp - pt < 80) fling = Math.max(-4000, Math.min(4000, vx))
+      id = null; held = false; dragging = false
+      delete el.dataset.drag
+      rest()
+    }
+    // Trackpads: a sideways swipe moves it (and doesn't trigger the browser's back gesture).
+    const wheel = (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+      e.preventDefault()
+      x += e.deltaX; fling = 0; autoV = 0
+      rest(); draw()
+    }
+
+    measure(); draw()
+    const ro = new ResizeObserver(() => { const p = x / L; measure(); x = p * L; shown = -1; draw() })
+    ro.observe(tr)
+    // Runs only while on screen and the tab is visible.
+    let onScreen = false
+    const sync = () => (onScreen && !document.hidden ? start() : stop())
+    const io = new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; sync() }, { rootMargin: '100px 0px' })
+    io.observe(el)
+    document.addEventListener('visibilitychange', sync)
+
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', end)
+    el.addEventListener('pointercancel', end)
+    // Only the row's own capture loss: on touch the card held the pointer first, and handing it to the row fires this on the card too.
+    const lost = (e) => { if (e.target === el) end(e) }
+    el.addEventListener('lostpointercapture', lost)
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => {
+      stop(); ro.disconnect(); io.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+      el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); el.removeEventListener('lostpointercapture', lost)
+      el.removeEventListener('wheel', wheel)
+    }
+  }, [items])
+
+  const card = 'w-[44vw] shrink-0 sm:w-[30vw] lg:w-[min(23vw,300px)] mr-2.5 sm:mr-3'
+  return (
+    // data-card: the whole row fades up once, like the grids' cards.
+    <div ref={box} data-card className="marquee -mx-[var(--gutter)] mt-5 overflow-hidden">
+      <ul ref={track} className="flex w-max pl-[var(--gutter)] will-change-transform">
+        {items.map((a) => <Card key={a.name} a={a} eager className={card} />)}
+        {items.map((a) => <Card key={a.name + '~'} a={a} eager className={card} aria-hidden="true" />)}
+      </ul>
+    </div>
   )
 }
 
@@ -75,9 +198,11 @@ export default function Activities() {
               <h3 className="flex items-baseline gap-3 border-t border-snow/15 pt-5 text-[1.25rem] font-bold tracking-[-0.01em]">
                 {c.label} <span className="text-[0.875rem] font-medium text-snow/60 tabular-nums">{items.length}</span>
               </h3>
-              <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
-                {items.map((a) => <Card key={a.name} a={a} />)}
-              </ul>
+              {c.id === 'mascots' && items.length > 4 ? <Marquee items={items} /> : (
+                <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
+                  {items.map((a) => <Card key={a.name} a={a} />)}
+                </ul>
+              )}
             </div>
           )
         })}
