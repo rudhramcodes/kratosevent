@@ -13,7 +13,7 @@ const when = (nights) => (nights.length === NIGHTS.length ? 'All nights' : night
 function Card({ a }) {
   return (
     <li data-card className="relative isolate aspect-[4/5] overflow-hidden rounded-[24px] bg-snow/[0.06] text-snow">
-      <img {...photoProps(a.img, SIZES, RATIO)} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} className="absolute inset-0 size-full object-cover" />
+      <img {...photoProps(a.img, SIZES, RATIO)} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} style={a.pos ? { objectPosition: a.pos } : undefined} className="absolute inset-0 size-full object-cover" />
       <span className="absolute left-3 top-3 z-[1] rounded-full bg-snow px-2.5 py-1 text-[0.75rem] font-bold leading-none text-ink tabular-nums">{when(a.nights)}</span>
       <div className="absolute inset-x-0 bottom-0 z-[1] px-3.5 pb-3 sm:px-4 sm:pb-4">
         <div aria-hidden="true" className="frost"><i /><i /><i /></div>
