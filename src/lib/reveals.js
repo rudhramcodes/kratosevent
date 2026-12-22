@@ -1,4 +1,4 @@
-import { gsap } from './scroll'
+import { gsap, ScrollTrigger } from './scroll'
 import { MOTION_OK } from '../hooks/useGsap'
 
 // Wraps each word of `el` in a mask so it can rise into view. Nested spans (the serif half) keep their place.
@@ -25,31 +25,52 @@ function splitWords(el) {
   }
 }
 
-// Site-wide scroll reveals for everything below the hero: headings rise word by word from a mask,
-// labels wipe in, lead text lifts, and coloured sections open from a rounded inset as they arrive
-// (played once, not scrubbed: a clip-path repaints the whole section on every frame).
+// Groups a split heading's word masks by the line they sit on, so a line rises as one.
+function lines(h) {
+  const rows = []
+  for (const w of h.querySelectorAll('.rw')) {
+    const r = w.getBoundingClientRect()
+    const row = rows.at(-1)
+    // A word in a different face (the serif half) sits a few pixels off its line: within half a line counts as the same line.
+    if (row && Math.abs(r.top - row.top) < r.height / 2) row.words.push(w.firstChild)
+    else rows.push({ top: r.top, words: [w.firstChild] })
+  }
+  return rows.map((r) => r.words)
+}
+
+// Text reveals below the hero, once each as it arrives: a heading rises line by line out of word masks (700ms a line,
+// 80ms apart, never more than 240ms from first to last), its label comes with the first line, and the lead fades up
+// 12px once the heading is half way. Only words move: sections, cards and photos stand still.
 export function startReveals() {
   const mm = gsap.matchMedia()
   mm.add(MOTION_OK, () => {
-    const below = (sel) => gsap.utils.toArray(sel).filter((el) => !el.closest('#top, [data-night]'))
+    const below = (sel, root = document) => gsap.utils.toArray(sel, root).filter((el) => !el.closest('#top, [data-night]'))
+    const done = new Set()
+    const ease = 'power4.out'
 
     for (const h of below('.t-h2')) {
       splitWords(h)
-      gsap.from(h.querySelectorAll('.rw-i'), {
-        yPercent: 115, rotate: 5, duration: 1.3, stagger: 0.07, ease: 'expo.out',
-        scrollTrigger: { trigger: h, start: 'top 88%', once: true },
+      const box = h.parentElement
+      const label = box.querySelector(':scope > .t-label')
+      const lead = box.querySelector(':scope > .t-lead')
+      gsap.set(h.querySelectorAll('.rw-i'), { yPercent: 110 })
+      gsap.set([label, lead].filter(Boolean), { y: 12, autoAlpha: 0 })
+      done.add(label).add(lead)
+      // Lines are measured on arrival, once the web fonts have set where each line breaks.
+      ScrollTrigger.create({
+        trigger: h, start: 'top 88%', once: true,
+        onEnter: () => {
+          const rows = lines(h)
+          const gap = rows.length > 1 ? Math.min(0.08, 0.24 / (rows.length - 1)) : 0
+          rows.forEach((row, i) => gsap.to(row, { yPercent: 0, duration: 0.7, ease, delay: i * gap }))
+          if (label) gsap.to(label, { y: 0, autoAlpha: 1, duration: 0.52, ease })
+          if (lead) gsap.to(lead, { y: 0, autoAlpha: 1, duration: 0.52, ease, delay: 0.35 + rows.length * gap })
+        },
       })
     }
-    for (const el of below('.t-label')) {
-      gsap.from(el, { clipPath: 'inset(0 100% 0 0)', x: -12, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
-    }
-    for (const el of below('.t-lead')) {
-      gsap.from(el, { y: 40, autoAlpha: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
-    }
-    for (const el of gsap.utils.toArray('[data-open]')) {
-      gsap.fromTo(el,
-        { clipPath: 'inset(7% 4% 0% 4% round 56px)' },
-        { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.4, ease: 'expo.out', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 85%', once: true } })
+    // Labels and leads that stand without a heading of their own.
+    for (const el of below('.t-label, .t-lead').filter((el) => !done.has(el))) {
+      gsap.from(el, { y: 12, autoAlpha: 0, duration: 0.52, ease, scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
     }
   })
 

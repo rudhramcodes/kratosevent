@@ -4,7 +4,7 @@ import Roll from '../components/Roll'
 import { EVENT } from '../data/content'
 import { addToCalendar } from '../lib/invite'
 import { loaded, xmasFontReady } from '../lib/loaded'
-import { gsap } from '../lib/scroll'
+import { gsap, SCRUB as SMOOTH } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 
 // The night scene: a tall one for phones and tablets (images-raw/christmas-bg.png: avifenc -q 56 -d 10 -s 4, cwebp -q 82 -m 6)
@@ -13,7 +13,7 @@ import { useGsap, MOTION_OK } from '../hooks/useGsap'
 const WIDE = '(min-width: 1024px)'
 
 // Where each letter drifts as you scroll away: the headline comes apart like loose paper letters.
-const SCRUB = { trigger: '#top', start: 'top top', end: 'bottom top', scrub: true }
+const SCRUB = { trigger: '#top', start: 'top top', end: 'bottom top', scrub: SMOOTH }
 const DRIFT = [[-40, -6], [-10, 4], [-65, -3], [-25, 8], [-75, -5], [-15, 3], [-55, -7], [-30, 5], [-45, -4]]
 
 // A Christmas card poster in white type. Phones and tablets: the tall moonlit sleigh scene fills the screen,
@@ -87,7 +87,7 @@ export default function Hero() {
           <Countdown data-rise className="flex w-full flex-col gap-3 lg:hidden" />
         </div>
 
-        {/* Desktop: the ticket. When, where, the countdown and the one action, split by dashed perforations on frosted
+        {/* Desktop: the details bar. When, where, the countdown and the one action, split by dashed perforations on frosted
             night blue. Phones keep their own countdown above (this whole strip is display:none there, so one timer runs). */}
         <div data-rise className="flex items-center divide-x divide-dashed divide-snow/25 rounded-[28px] border border-snow/15 bg-night/65 py-5 backdrop-blur-md max-lg:hidden lg:col-span-2 lg:row-start-2 [&>*]:px-[clamp(20px,2.2vw,40px)]">
           <div>
@@ -98,7 +98,7 @@ export default function Hero() {
           <div>
             <p className="text-[0.9375rem] font-medium text-white/80">Where</p>
             <p className="mt-1 whitespace-nowrap font-night text-[clamp(1.375rem,0.6rem+1.1vw,2rem)] font-bold leading-[1.1] tracking-[-0.02em]">{EVENT.venue}</p>
-            <p className="mt-1 whitespace-nowrap text-[0.9375rem] text-white/80">{EVENT.entry.split(',')[0]}</p>
+            <p className="mt-1 whitespace-nowrap text-[0.9375rem] text-white/80">Invite only</p>
           </div>
           {/* The digits follow the bar's width here (2.25rem at 1024px up to 3.5rem), centred in the space between where and the button. */}
           <div className="flex flex-1 justify-center">

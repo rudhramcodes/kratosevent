@@ -1,112 +1,86 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
-import { ACTIVITIES, CATEGORIES } from '../data/content'
-import Roll from '../components/Roll'
+import { photoProps } from '../lib/photos'
+import { ACTIVITIES, CATEGORIES, NIGHTS } from '../data/content'
 
-// Door fronts cycle through the poster colours; the numbers on gold are ink, the rest snow.
-// No night-blue door: the section itself is night blue, so that one is deep holly instead.
-const FRONTS = ['bg-red text-snow', 'bg-pine text-snow', 'bg-red-900 text-snow', 'bg-gold text-ink']
-const LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]))
+const SIZES = '(min-width: 1024px) 300px, (min-width: 768px) 33vw, 50vw'
+const RATIO = 5 / 4 // the cards are 4:5 portraits
+const DAY = NIGHTS.map((n) => n.date.slice(0, 2))
+const when = (nights) => (nights.length === NIGHTS.length ? 'All nights' : nights.map((n) => DAY[n]).join(' · ') + ' Dec')
 
-// An advent calendar: 21 numbered doors, one for each thing to do. Opening a door shows it.
-// Hovering peeks a door open; the filter dims the doors outside the chosen category.
+// One thing to do: its photo fills the card, the name and a line about it sit on the blurred caption.
+function Card({ a }) {
+  return (
+    <li data-card className="relative isolate aspect-[4/5] overflow-hidden rounded-[24px] bg-snow/[0.06] text-snow">
+      <img {...photoProps(a.img, SIZES, RATIO)} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.hidden = true }} className="absolute inset-0 size-full object-cover" />
+      <span className="absolute left-3 top-3 z-[1] rounded-full bg-snow px-2.5 py-1 text-[0.75rem] font-bold leading-none text-ink tabular-nums">{when(a.nights)}</span>
+      <div className="absolute inset-x-0 bottom-0 z-[1] px-3.5 pb-3 sm:px-4 sm:pb-4">
+        <div aria-hidden="true" className="frost"><i /><i /><i /></div>
+        <h4 className="text-balance text-[1rem] font-bold leading-[1.15] tracking-[-0.01em] sm:text-[1.125rem]">{a.name}</h4>
+        <p className="mt-1 line-clamp-2 text-pretty text-[0.8125rem] leading-snug text-snow/80 max-sm:hidden">{a.text}</p>
+      </div>
+    </li>
+  )
+}
+
+// Everything that runs between the shows, grouped (mascots, art, games, roaming artists, rides).
+// The night chips show only what is on that night.
 export default function Activities() {
-  const [opened, setOpened] = useState(() => new Set())
-  const [cat, setCat] = useState('all')
-  // The door opened last; on phones its full text shows in a note pinned to the bottom of the screen.
-  const [last, setLast] = useState(null)
+  const [night, setNight] = useState(null) // null: all nights
+  const shown = ACTIVITIES.filter((a) => night === null || a.nights.includes(night))
+  const first = useRef(true)
 
   const root = useGsap((mm) => {
     mm.add(MOTION_OK, () => {
-      gsap.set('[data-door]', { autoAlpha: 0, y: 60, rotation: () => gsap.utils.random(-8, 8) })
-      ScrollTrigger.batch('[data-door]', {
+      gsap.set('[data-card]', { autoAlpha: 0, y: 40 })
+      ScrollTrigger.batch('[data-card]', {
         start: 'top 92%', once: true,
-        onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.9, stagger: 0.05, ease: 'back.out(1.5)' }),
+        onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.05, ease: 'expo.out' }),
       })
     })
   })
 
-  const toggle = (i) => {
-    const closing = opened.has(i)
-    setOpened((s) => {
-      const next = new Set(s)
-      if (closing) next.delete(i)
-      else next.add(i)
-      return next
-    })
-    setLast(closing ? (l) => (l === i ? null : l) : i)
-  }
-
-  const allOpen = opened.size === ACTIVITIES.length
-  // Every door at once, opening one after another like falling dominoes.
-  const openAll = () => {
-    setLast(null)
-    if (allOpen) return setOpened(new Set())
-    ACTIVITIES.forEach((_, i) => setTimeout(() => setOpened((s) => new Set(s).add(i)), i * 45))
-  }
+  // Picking a night: the cards fade up, and the page re-measures (the pinned invite below moves with the height).
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return }
+    if (matchMedia(MOTION_OK).matches) gsap.fromTo(root.current.querySelectorAll('[data-card]'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.02, ease: 'power2.out' })
+    ScrollTrigger.refresh()
+  }, [night, root])
 
   return (
     <section id="activities" ref={root} className="on-dark relative bg-night py-[clamp(88px,12vw,160px)] text-snow">
       <div className="wrap">
         <div className="grid items-end gap-6 lg:grid-cols-[1fr_auto]">
           <div>
-            <p className="t-label text-pop">All three nights</p>
-            <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">21 doors. <span className="block text-pop">21 things to do.</span></h2>
+            <p className="t-label text-pop">Between the shows</p>
+            <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">Something on <span className="block text-pop">every corner.</span></h2>
           </div>
-          <div className="flex flex-col gap-4 lg:items-end">
-            <p className="t-lead text-snow/80 lg:text-right">Games, a kids zone, magic and Santa's friends run between the shows. Open a door for the details.</p>
-            <div className="flex flex-wrap items-center gap-4">
-              <p aria-live="polite" className="t-label tabular-nums"><b className="text-pop">{opened.size}</b> of 21 opened</p>
-              <button type="button" onClick={openAll} className="btn btn-secondary !min-h-11"><Roll>{allOpen ? 'Close all doors' : 'Open all doors'}</Roll></button>
-            </div>
-          </div>
+          <p className="t-lead max-w-[36ch] text-snow/80 lg:text-right">{ACTIVITIES.length} things to do across three nights: mascots, game counters, art stations and roaming artists. Pick a night to see what is on.</p>
         </div>
 
-        <div role="group" aria-label="Show activities for" className="-mx-[var(--gutter)] mt-10 flex gap-2 overflow-x-auto px-[var(--gutter)] pb-2 [scrollbar-width:none]">
-          {CATEGORIES.map((c) => (
-            <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => setCat(c.id)} className="chip">{c.label}</button>
+        <div role="group" aria-label="Show what is on" className="-mx-[var(--gutter)] mt-10 flex gap-2 overflow-x-auto px-[var(--gutter)] pb-2 [scrollbar-width:none]">
+          <button type="button" aria-pressed={night === null} onClick={() => setNight(null)} className="chip">All nights</button>
+          {NIGHTS.map((n, i) => (
+            <button key={n.id} type="button" aria-pressed={night === i} onClick={() => setNight(i)} className="chip">{n.date} · {n.title}</button>
           ))}
         </div>
+        <p aria-live="polite" className="sr-only">{shown.length} things to do</p>
 
-        <ul className="mt-6 grid grid-cols-3 gap-2 sm:gap-2.5 md:grid-cols-5 lg:grid-cols-7">
-          {ACTIVITIES.map((a, i) => {
-            const open = opened.has(i)
-            const dim = cat !== 'all' && a.cat !== cat
-            return (
-              <li key={a.name} data-door className="min-w-0">
-                <button type="button" onClick={() => toggle(i)} aria-pressed={open} data-dim={dim || undefined}
-                  aria-label={`Door ${i + 1}: ${a.name}${open ? `. ${a.text}` : ''}`}
-                  className="door relative block aspect-square w-full cursor-pointer rounded-2xl text-left sm:aspect-[3/4]">
-                  {/* Behind the door */}
-                  <span className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream-2 p-2.5 text-ink sm:p-3">
-                    <span className="t-label text-[0.625rem] text-red sm:text-[0.6875rem]">{LABEL[a.cat]}</span>
-                    <span className="mt-auto block text-[clamp(0.875rem,0.8rem+0.4vw,1.2rem)] font-bold leading-[1.1]">{a.name}</span>
-                    <span className="mt-1.5 line-clamp-4 max-sm:hidden sm:block text-[0.8125rem] leading-snug text-ink-2">{a.text}</span>
-                  </span>
-                  {/* The door */}
-                  <span className={`door-front absolute inset-0 flex flex-col justify-between rounded-2xl p-2.5 sm:p-3 ${FRONTS[i % 4]}`}>
-                    <span aria-hidden="true" className="flex items-center justify-between text-sm"><span>✶</span><span className="size-2.5 rounded-full border-2 border-current" /></span>
-                    <span>
-                      <span className="block font-night text-[clamp(1.75rem,4.2vw,3.75rem)] font-bold leading-[0.85] tracking-[-0.03em]">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="mt-1.5 line-clamp-2 block text-[0.75rem] font-bold leading-tight sm:text-[0.8125rem]">{a.name}</span>
-                    </span>
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-
-        {last !== null && (
-          <div aria-hidden="true" className="sticky bottom-3 z-10 mt-4 flex items-start gap-3 rounded-2xl bg-cream p-4 text-ink sm:hidden">
-            <span className="font-night text-[2rem] font-bold leading-[0.9] text-red">{String(last + 1).padStart(2, '0')}</span>
-            <span className="min-w-0">
-              <span className="block font-bold leading-tight">{ACTIVITIES[last].name}</span>
-              <span className="mt-0.5 block text-sm leading-snug text-ink-2">{ACTIVITIES[last].text}</span>
-            </span>
-          </div>
-        )}
+        {CATEGORIES.map((c) => {
+          const items = shown.filter((a) => a.cat === c.id)
+          if (!items.length) return null
+          return (
+            <div key={c.id} className="mt-12">
+              <h3 className="flex items-baseline gap-3 border-t border-snow/15 pt-5 text-[1.25rem] font-bold tracking-[-0.01em]">
+                {c.label} <span className="text-[0.875rem] font-medium text-snow/60 tabular-nums">{items.length}</span>
+              </h3>
+              <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
+                {items.map((a) => <Card key={a.name} a={a} />)}
+              </ul>
+            </div>
+          )
+        })}
       </div>
     </section>
   )

@@ -7,7 +7,7 @@ import { FAQ } from '../data/content'
 export default function Faq() {
   const [open, setOpen] = useState(0)
   return (
-    <section id="faq" data-open className="on-dark bg-midnight py-[clamp(88px,12vw,160px)] text-snow">
+    <section id="faq" className="on-dark bg-midnight py-[clamp(88px,12vw,160px)] text-snow">
       <div className="wrap grid gap-10 lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-4">
           <p className="t-label text-pop">Good to know</p>

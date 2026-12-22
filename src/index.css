@@ -11,7 +11,7 @@
    One exception: the lineup's photo cards (.frost) blur the bottom of the photo so the caption stays readable. */
 @theme {
   --color-cream: #f3ead8;        /* page ground */
-  --color-cream-2: #e8dcc4;      /* step: panels, door insides */
+  --color-cream-2: #e8dcc4;      /* step: panels */
   --color-ink: #1b1611;
   --color-ink-2: #4a3f35;        /* secondary text on cream (7:1+) */
   --color-red: #c42e27;          /* holly: the action colour */
@@ -134,12 +134,12 @@
   .chip {
     display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px;
     border: 2px solid var(--color-ink); font: 700 0.9375rem/1 var(--font-ui); cursor: pointer; white-space: nowrap;
-    transition: background-color 160ms, color 160ms, transform 220ms var(--ease-spring);
+    transition: background-color 160ms, color 160ms, border-color 160ms, transform 220ms var(--ease-spring);
   }
-  @media (hover: hover) { .chip:hover { transform: translateY(-2px); } }
+  @media (hover: hover) { .chip:not([aria-pressed="true"]):hover { border-color: currentColor; } }
   .chip:active { transform: scale(0.95); }
   .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-cream); }
-  /* On a dark ground (the 21 doors): light outline; the chosen chip is red, like the lineup's chosen night. */
+  /* On a dark ground (the activities): light outline; the chosen chip is red, like the lineup's chosen night. */
   .on-dark .chip { border-color: rgb(255 248 236 / 0.3); }
   .on-dark .chip[aria-pressed="true"] { background: var(--color-red); border-color: var(--color-red); color: var(--color-snow); }
 
@@ -168,21 +168,6 @@
   @media (max-width: 1023px) { .snow::after { content: none; } }
   .snow[data-off]::before, .snow[data-off]::after { content: none; }
 
-  /* Advent door: the front swings open on its left hinge; it peeks open on hover. */
-  .door { perspective: 900px; transition: opacity 300ms, transform 400ms var(--ease-spring); }
-  .door-front { transform-origin: left center; backface-visibility: hidden; transition: transform 750ms var(--ease-spring); }
-  @media (hover: hover) { .door:hover .door-front { transform: rotateY(-18deg); } }
-  .door[aria-pressed="true"] .door-front { transform: rotateY(-115deg); }
-  .door[data-dim] { opacity: 0.22; transform: scale(0.94); }
-
-  /* Ticket: round notches cut top and bottom where the stub tears off (at --tear). */
-  .ticket {
-    --notch: 18px;
-    mask:
-      radial-gradient(circle var(--notch) at var(--tear) 0, transparent 98%, var(--color-ink)) top / 100% 51% no-repeat,
-      radial-gradient(circle var(--notch) at var(--tear) 100%, transparent 98%, var(--color-ink)) bottom / 100% 51% no-repeat;
-  }
-  .barcode { background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 14px, transparent 14px 16px); }
 
   /* Lineup photo card: the picture blurs out behind the caption. It sits inside the caption block, so every card
      gets the same treatment whatever its shape: full blur behind the text, faded in over --frost-fade above it,
@@ -191,12 +176,24 @@
   .frost {
     --frost-fade: 4.5rem;
     position: absolute; z-index: -1; inset: calc(-1 * var(--frost-fade)) -24px -24px; pointer-events: none;
-    -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--frost-fade)); mask-image: linear-gradient(to bottom, transparent, #000 var(--frost-fade));
-    background: linear-gradient(to bottom, transparent, rgb(8 7 6 / 0.4) var(--frost-fade), rgb(8 7 6 / 0.7));
+    background: linear-gradient(to bottom, transparent, rgb(8 7 6 / 0.15) calc(var(--frost-fade) * 0.5), rgb(8 7 6 / 0.4) var(--frost-fade), rgb(8 7 6 / 0.7));
   }
+  /* A progressive blur: three layers, each stronger and starting lower, so the blur builds up instead of starting at a
+     line (one strong blur behind a fade still shows its top edge). They are children, not pseudo-elements on a masked
+     parent, because a mask or filter on the parent would cut them off from the photo behind. */
+  .frost > i { position: absolute; inset: 0; --a: 0; --b: 1;
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--frost-fade) * var(--a)), #000 calc(var(--frost-fade) * var(--b)));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--frost-fade) * var(--a)), #000 calc(var(--frost-fade) * var(--b))); }
+  .frost > i:nth-child(1) { --a: 0; --b: 0.4; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  .frost > i:nth-child(2) { --a: 0.25; --b: 0.7; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  .frost > i:nth-child(3) { --a: 0.5; --b: 1; -webkit-backdrop-filter: blur(12px) saturate(1.15); backdrop-filter: blur(12px) saturate(1.15); }
   /* Phones: captions wrap onto more lines on a narrow card, so the fade above them stays short to keep faces clear. */
   @media (max-width: 639px) { .frost { --frost-fade: 2.25rem; } }
+  /* Touch phones: a backdrop blur on every card re-blurs on each scroll frame and makes the page stutter, so a deeper wash does its job. */
+  @media (pointer: coarse) {
+    .frost { background: linear-gradient(to bottom, transparent, rgb(8 7 6 / 0.25) calc(var(--frost-fade) * 0.5), rgb(8 7 6 / 0.55) var(--frost-fade), rgb(8 7 6 / 0.82)); }
+    .frost > i { display: none; }
+  }
 
   /* Accordion: height animates through grid rows. */
   .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 480ms var(--ease-soft); }

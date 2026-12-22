@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Decor from '../components/Decor'
-import { gsap } from '../lib/scroll'
+import { gsap, scrollToY, SCRUB } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { addToCalendar, shareInvite } from '../lib/invite'
-import { EVENT } from '../data/content'
+import { EVENT, NIGHTS } from '../data/content'
 import Roll from '../components/Roll'
 
-const ENVELOPE = '[grid-area:1/1] w-[min(calc(100vw-2*var(--gutter)),520px)] aspect-[1.56] invisible'
+// will-change: GSAP moves these with plain transforms, which the browser would otherwise repaint (gradients, clip-paths, shadow) every scroll frame.
+const ENVELOPE = '[grid-area:1/1] w-[min(calc(100vw-2*var(--gutter)),520px)] aspect-[1.56] invisible will-change-transform'
 
 // A button that says what just happened, then goes back to its label.
 function ActionButton({ label, done, run, className }) {
@@ -23,9 +24,11 @@ function ActionButton({ label, done, run, className }) {
   )
 }
 
-// Midnight, between the night-blue 21 doors and the details. Scroll opens the envelope: the seal breaks, the flap lifts, the card slides
-// out and grows while the envelope drops away. With reduced motion the open card sits on the page.
+// Midnight, right after the hero, before the lineup. Scroll opens the envelope: the green wax seal pops off, the flap lifts, the card slides
+// out and grows while the envelope drops away. Tapping the envelope glides the page to the end of that same scroll, so tap
+// and scroll play one animation. With reduced motion the open card sits on the page.
 export default function Invite() {
+  const openTo = useRef(null)
   const root = useGsap((mm, el) => {
     mm.add(MOTION_OK, () => {
       const stage = el.querySelector('[data-stage]')
@@ -35,63 +38,93 @@ export default function Invite() {
       const box = () => env[0].getBoundingClientRect()
       const fit = () => Math.min((box().width * 0.82) / card.offsetWidth, (box().height * 0.8) / card.offsetHeight)
 
-      gsap.set([...env, '[data-seal]', '[data-hint]'], { autoAlpha: 1 })
-      gsap.timeline({
-        scrollTrigger: { trigger: stage, start: 'top top', end: '+=170%', pin: true, scrub: true, invalidateOnRefresh: true, anticipatePin: 1 },
+      gsap.set([...env, '[data-seal]', '[data-hint]', '[data-tap]'], { autoAlpha: 1 })
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: stage, start: 'top top', end: '+=170%', pin: true, scrub: SCRUB, invalidateOnRefresh: true, anticipatePin: 1 },
       })
         .fromTo(card, { scale: fit, y: () => box().height * 0.06, zIndex: 2 }, { scale: fit, y: () => box().height * 0.06, duration: 0.01 }, 0)
-        .to('[data-hint]', { autoAlpha: 0, duration: 0.3 }, 0)
-        .to('[data-seal]', { scale: 0.4, rotation: -30, autoAlpha: 0, duration: 0.35, ease: 'back.in(2)' }, 0)
-        .to(flap, { rotateX: 180, duration: 1, ease: 'power2.inOut' }, 0.2)
-        .set(flap, { zIndex: 1 }, 0.7)
+        .to(['[data-hint]', '[data-tap]'], { autoAlpha: 0, duration: 0.3 }, 0)
+        // The wax seal presses in, then pops off and fades before the flap lifts.
+        .to('[data-seal]', { scale: 1.1, duration: 0.12, ease: 'power1.out' }, 0)
+        .to('[data-seal]', { scale: 0.85, rotation: -12, autoAlpha: 0, duration: 0.25, ease: 'power2.in' }, 0.12)
+        .to(flap, { rotateX: 180, duration: 1, ease: 'power2.inOut' }, 0.4)
+        .set(flap, { zIndex: 1 }, 0.9)
         .to(card, { y: () => -box().height * 0.8, duration: 1, ease: 'power2.out' }, 1.2)
         .set(card, { zIndex: 6 }, 2.2)
         .to(card, { y: 32, scale: () => Math.min(1, (innerHeight - 160) / card.offsetHeight), duration: 1.2, ease: 'power2.inOut' }, 2.2)
         .to(env, { y: () => innerHeight * 0.7, autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 2.2)
-        .from('[data-card-action]', { y: 16, autoAlpha: 0, stagger: 0.1, duration: 0.4 }, 3.1)
+        // Both buttons fade in together, with no slide: stopping mid-scroll must never leave them out of line.
+        .from('[data-card-action]', { autoAlpha: 0, duration: 0.4 }, 3)
+      // A slow, even glide (about 4s) so each step of the opening reads: seal, flap, card out, card grows.
+      openTo.current = () => scrollToY(tl.scrollTrigger.end, 4.2)
+      return () => { openTo.current = null }
     })
   })
 
   return (
-    <section id="invite" ref={root} data-open className="on-dark relative overflow-hidden bg-midnight pb-12 text-snow">
+    <section id="invite" ref={root} className="on-dark relative overflow-hidden bg-midnight pb-12 text-snow">
       <div className="snow" />
       <div className="wrap relative pt-24 md:pt-32">
         <p className="t-label text-pop">For you and yours</p>
         <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">Your invite <span className="block text-pop">is sealed.</span></h2>
-        <p className="t-lead mt-4 text-snow/80">Scroll to open it. Save the dates, then send it to the people you want there.</p>
+        <p className="t-lead mt-4 text-snow/80">Tap it or scroll to open it. Save the dates, then send it to the people you want there.</p>
       </div>
 
       <div data-stage className="relative grid h-[100svh] min-h-[620px] place-items-center overflow-hidden [perspective:1400px]">
         <Decor name="mistletoe" className="absolute left-1/2 top-[76px] w-16 -translate-x-1/2 origin-top animate-[sway_4s_ease-in-out_infinite] md:w-20" />
 
-        <div data-env className={`${ENVELOPE} z-[1] rounded-[12px] bg-red-900`} />
+        {/* Back: its gold-dotted liner shows once the flap lifts. */}
+        <div data-env className={`${ENVELOPE} z-[1] rounded-b-[14px] bg-[#4a0d12] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] [background-image:radial-gradient(rgba(242,181,58,0.28)_1.5px,transparent_1.6px)] [background-size:14px_14px]`} />
 
-        <article data-card className="on-light relative z-[2] [grid-area:1/1] w-[min(88vw,460px)] rounded-[16px] bg-cream p-3 text-ink">
+        {/* The card names the three nights by their shows, so the invite says what each evening is. */}
+        <article data-card className="on-light relative z-[2] [grid-area:1/1] w-[min(88vw,440px)] rounded-[18px] bg-cream px-6 pb-6 pt-7 text-ink shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] sm:px-8 sm:pb-8 sm:pt-9">
           <Decor name="bells" className="absolute -right-5 -top-9 w-20 md:-right-8 md:w-24" />
-          <div className="rounded-[10px] border-2 border-dashed border-ink/30 px-5 py-7 text-center sm:px-8 sm:py-9">
-            <p className="t-label">You're invited to</p>
-            <p className="mt-3 font-night text-[clamp(1.875rem,8vw,2.5rem)] font-bold leading-[1.05] tracking-[-0.03em]">
-              The Christmas <span className="block text-red">Escape</span>
-            </p>
-            <p className="mx-auto mt-4 max-w-[30ch] text-ink-2">Three nights of live music, magic and games. Bring the whole family.</p>
-            <dl className="mt-6 text-left text-[0.9375rem]">
-              {[['When', EVENT.dates], ['Time', EVENT.time], ['Where', EVENT.venue ?? 'Venue announced soon']].map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 border-t border-ink/15 py-2.5">
-                  <dt className="text-ink-2">{k}</dt><dd className="m-0 text-right font-medium">{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-6 grid gap-2 sm:grid-cols-2">
-              <ActionButton label="Add to calendar" done="Saved to calendar ✓" run={addToCalendar} className="btn btn-primary !px-4" />
-              <ActionButton label="Share the invite" done="Opening share…" run={shareInvite} className="btn btn-secondary !px-4" />
-            </div>
+          <p className="t-label text-red">You're invited</p>
+          <p className="mt-3 font-night text-[clamp(1.875rem,8vw,2.625rem)] font-bold leading-[1] tracking-[-0.03em]">
+            The Christmas <span className="block text-red">Escape</span>
+          </p>
+          <p className="mt-3 text-[0.9375rem] text-ink-2">Live music, magic and games for the whole family.</p>
+          <ol className="mt-6 border-y border-ink/15">
+            {NIGHTS.map((n) => {
+              const [day, month] = n.date.split(' ')
+              return (
+                <li key={n.id} className="flex items-center gap-4 border-t border-ink/10 py-3 first:border-t-0">
+                  <span className="w-9 shrink-0 text-center leading-none">
+                    <span className="block font-night text-[1.5rem] font-bold tabular-nums">{day}</span>
+                    <span className="mt-1 block text-[0.625rem] uppercase tracking-[0.16em] text-ink-2">{month}</span>
+                  </span>
+                  <span className="min-w-0 flex-1 font-medium">{n.title}</span>
+                  <span className="text-[0.8125rem] text-ink-2">{n.weekday.slice(0, 3)}</span>
+                </li>
+              )
+            })}
+          </ol>
+          <p className="mt-4 flex justify-between gap-4 text-[0.875rem]">
+            <span><span className="font-medium">{EVENT.time}</span><span className="text-ink-2"> each night</span></span>
+            <span className="font-medium">{EVENT.venue}</span>
+          </p>
+          <div className="mt-6 grid gap-2 sm:grid-cols-2">
+            <ActionButton label="Add to calendar" done="Saved to calendar ✓" run={addToCalendar} className="btn btn-primary !px-4" />
+            <ActionButton label="Share the invite" done="Opening share…" run={shareInvite} className="btn btn-secondary !px-4" />
           </div>
         </article>
 
-        <div data-env className={`${ENVELOPE} z-[3] rounded-[12px] bg-red-700 [clip-path:polygon(0_0,50%_54%,100%_0,100%_100%,0_100%)]`} />
-        <div data-env data-flap className={`${ENVELOPE} z-[4] origin-top rounded-t-[12px] bg-red [clip-path:polygon(0_0,100%_0,50%_56%)]`} />
-        <div data-seal aria-hidden="true" className="invisible z-[5] [grid-area:1/1] grid size-16 translate-y-[calc(min(calc(100vw-2*var(--gutter)),520px)/1.56*0.06)] place-items-center rounded-full bg-gold font-night text-lg font-bold text-ink">CE</div>
-        <p data-hint className="t-label invisible motion-reduce:hidden absolute bottom-10 left-0 right-0 text-center">Scroll to open ↓</p>
+        {/* Front pocket: side folds a shade darker than the bottom fold, a gold trim, and the addressee. */}
+        <div data-env className={`${ENVELOPE} z-[3] overflow-hidden rounded-b-[14px] [clip-path:polygon(0_0,50%_54%,100%_0,100%_100%,0_100%)]`}>
+          <div className="absolute inset-0 bg-[#a3161f]" />
+          <div className="absolute inset-0 bg-[linear-gradient(160deg,#8c121a,#a3161f)] [clip-path:polygon(0_100%,50%_54%,100%_100%)]" />
+          <div className="absolute bottom-[7%] left-1/2 -translate-x-1/2 whitespace-nowrap text-center text-snow">
+            <p className="text-[0.625rem] uppercase tracking-[0.18em] text-gold sm:text-[0.6875rem]">Specially for</p>
+            <p className="mt-1 font-night text-[clamp(0.9375rem,3.6vw,1.375rem)] font-bold leading-none">You &amp; your family</p>
+          </div>
+        </div>
+        <div data-env data-flap className={`${ENVELOPE} z-[4] origin-top bg-[linear-gradient(180deg,#c4202b,#b01b25_60%,#96161f)] [clip-path:polygon(0_0,100%_0,50%_56%)]`} />
+        {/* Green "Merry Christmas" wax seal on the flap's tip (the tip sits 6% of the envelope's height below its middle). */}
+        <div data-seal aria-hidden="true" className="invisible will-change-transform relative z-[5] [grid-area:1/1] w-[clamp(54px,13vw,74px)] translate-y-[calc(min(calc(100vw-2*var(--gutter)),520px)/1.56*0.06)]">
+          <Decor name="seal" eager className="w-full drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] pointer-coarse:drop-shadow-none" />
+        </div>
+        <button type="button" data-tap onClick={() => openTo.current?.()} aria-label="Open your invite" className={`${ENVELOPE} z-[7] cursor-pointer rounded-b-[14px]`} />
+        <p data-hint className="t-label invisible motion-reduce:hidden absolute bottom-10 left-0 right-0 text-center">Tap the envelope or scroll ↓</p>
       </div>
     </section>
   )

@@ -8,6 +8,10 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 
 export { gsap, ScrollTrigger }
 
+// Scrub setting for scroll-linked motion. Touch phones scroll natively (Lenis only smooths the wheel), so a short catch-up
+// there hides the steps between touch scroll events; with a wheel Lenis already smooths it.
+export const SCRUB = ScrollTrigger.isTouch === 1 ? 0.4 : true
+
 let lenis = null
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -35,4 +39,11 @@ export function scrollToId(id, offset = -64) {
   if (lenis) lenis.scrollTo(el, { offset: id === 'top' ? 0 : offset, duration: 1.4 })
   else if (el === 0) window.scrollTo({ top: 0, behavior: 'smooth' })
   else el.scrollIntoView({ behavior: 'smooth' })
+}
+
+// Glide to a page offset (the invite's tap-to-open drives its scroll animation this way).
+export function scrollToY(y, duration = 1.8) {
+  // lerp: 0, or Lenis glides with its own lerp and ignores the duration. Sine in-out: a gentle start and landing.
+  if (lenis) lenis.scrollTo(y, { duration, lerp: 0, easing: (t) => -(Math.cos(Math.PI * t) - 1) / 2 })
+  else window.scrollTo({ top: y, behavior: 'smooth' })
 }

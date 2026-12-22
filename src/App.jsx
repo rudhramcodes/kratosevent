@@ -7,7 +7,6 @@ import Nights from './sections/Nights'
 import Club from './sections/Club'
 import Activities from './sections/Activities'
 import Invite from './sections/Invite'
-import Venue from './sections/Venue'
 import Faq from './sections/Faq'
 import Footer from './sections/Footer'
 import { ScrollTrigger, scrollToId, startSmoothScroll } from './lib/scroll'
@@ -47,11 +46,10 @@ export default function App() {
       <Nav />
       <main className="bg-cream">
         <Hero />
-        <Nights />
-        <Club />
-        <Activities />
         <Invite />
-        <Venue />
+        <Nights />
+        <Activities />
+        <Club />
         <Faq />
       </main>
       <Footer />

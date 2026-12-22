@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Decor from '../components/Decor'
 import Roll from '../components/Roll'
-import { gsap, ScrollTrigger, scrollToId } from '../lib/scroll'
+import { gsap, ScrollTrigger, scrollToId, SCRUB } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { addToCalendar } from '../lib/invite'
 import { photoProps } from '../lib/photos'
-import { EVENT, HOST, NIGHTS } from '../data/content'
+import { EVENT, NIGHTS } from '../data/content'
 
 // The act cards' width on screen, for picking the photo size (see lib/photos).
 const CARD_SIZES = '(min-width: 1024px) 560px, calc(100vw - 100px)'
@@ -60,7 +60,7 @@ function ActCard({ act, night, i }) {
       {/* Phones: the short cards are 5/4 (16/11 left too little photo above a wrapped caption), with a tighter caption. */}
       <div className={`absolute inset-x-0 bottom-0 z-[1] ${big ? 'px-4 pb-4 sm:px-6 sm:pb-5' : 'px-4 pb-3.5 sm:px-5 sm:pb-4'}`}>
         {/* The blur sits behind the caption itself, so it is the same on every card (see .frost). */}
-        <div aria-hidden="true" className="frost" />
+        <div aria-hidden="true" className="frost"><i /><i /><i /></div>
         <h4 className={`text-balance font-bold leading-[1.12] tracking-[-0.02em] ${big ? 'text-[clamp(1.5rem,6.4vw,2rem)]' : 'text-[1.0625rem] sm:text-[1.25rem]'}`}>{act.name}</h4>
         <p className="mt-1 text-pretty text-[0.875rem] leading-snug text-snow/80 sm:text-[0.9375rem]">{act.by}</p>
         {/* The detail row only on the tall card: on the short ones it would push the caption into the picture. */}
@@ -95,7 +95,7 @@ function Timeline({ night, i }) {
     ScrollTrigger.addEventListener('refreshInit', place)
     const at = (d) => () => el.getBoundingClientRect().top + scrollY + centre(d) - innerHeight * 0.7
     mm.add(MOTION_OK, () => {
-      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { start: at(dots[0]), end: at(dots.at(-1)), scrub: true } })
+      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { start: at(dots[0]), end: at(dots.at(-1)), scrub: SCRUB } })
       dots.forEach((d) => ScrollTrigger.create({ start: at(d), end: 'max', toggleClass: { targets: d, className: 'is-lit' } }))
     })
     mm.add('(prefers-reduced-motion: reduce)', () => {
@@ -141,8 +141,7 @@ export default function Nights() {
 
   const root = useGsap((mm, el) => {
     mm.add(MOTION_OK, () => {
-      const once = { trigger: el.querySelector('[data-host]'), start: 'top 90%', once: true }
-      gsap.from(el.querySelector('[data-host]'), { y: 24, autoAlpha: 0, duration: 0.9, ease: 'expo.out', scrollTrigger: once })
+      const once = { trigger: el.querySelector('[data-tabs]'), start: 'top 90%', once: true }
       // The date tabs only fade: they live in a strip that sticks to the top, and a tab caught mid-slide hung below
       // the strip on phones. clearProps leaves no offset behind once they are in.
       gsap.from(el.querySelectorAll('[data-tabs] [role="tab"]'), {
@@ -198,24 +197,11 @@ export default function Nights() {
 
   return (
     <section id="nights" ref={root} className="on-dark relative bg-night text-snow pb-[clamp(72px,12vw,140px)] pt-[clamp(72px,12vw,140px)]">
-      <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
+      <div className="wrap">
         <div>
           <p className="t-label text-pop">The lineup</p>
           <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">Three nights. <span className="block text-pop">Three shows.</span></h2>
-          <p className="t-lead mt-5 text-snow/80">Every night opens at 7 PM with your host. Then the night's own show takes the stage.</p>
-        </div>
-        {/* The host's photo fills the card's left side, edge to edge (a portrait panel, so nearly the whole photo shows). */}
-        <div data-host className="flex overflow-hidden rounded-[24px] bg-snow/[0.06] ring-1 ring-inset ring-snow/10">
-          <div className="relative aspect-[2/3] w-[104px] shrink-0 bg-pine sm:w-[120px]">
-            {HOST.img
-              ? <img {...photoProps(HOST.img, '120px', 1.5)} alt="" decoding="async" style={HOST.pos ? { objectPosition: HOST.pos } : undefined} className="absolute inset-0 size-full object-cover" />
-              : <span aria-hidden="true" className="absolute inset-0 grid place-items-center font-night text-[1.5rem] font-bold text-pop">RS</span>}
-          </div>
-          <div className="min-w-0 self-center px-4 py-4 sm:px-5">
-            <p className="text-[0.8125rem] font-bold text-pop">Your host, every night</p>
-            <p className="text-[1.1875rem] font-bold leading-tight tracking-[-0.01em]">{HOST.name}</p>
-            <p className="text-pretty text-[0.9375rem] leading-snug text-snow/70">{HOST.role}</p>
-          </div>
+          <p className="t-lead mt-5 text-snow/80">Live percussion, two live bands and a DJ every night, from 7 PM to 11 PM.</p>
         </div>
       </div>
 
@@ -245,7 +231,7 @@ export default function Nights() {
 
         <div ref={panel} id="night-panel" role="tabpanel" aria-labelledby={`night-tab-${at}`} className="mt-8 scroll-mt-28 lg:mt-0 lg:max-w-[620px]">
           <div data-head>
-            <p className="text-[0.875rem] font-bold text-pop">Night 0{at + 1} · {night.weekday} {night.date} · {EVENT.time}</p>
+            <p className="text-[0.875rem] font-bold text-pop">Night 0{at + 1} · {night.weekday} {night.date} · {EVENT.time} · Hosted by {night.anchor}</p>
             <h3 className="mt-2 font-night text-[clamp(2.125rem,1.2rem+3.6vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">
               {words.slice(0, -1).join(' ')}{words.length > 1 ? ' ' : ''}<span className="text-pop">{words.at(-1)}</span>
             </h3>

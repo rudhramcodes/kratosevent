@@ -1,5 +1,5 @@
 import Decor from '../components/Decor'
-import { gsap } from '../lib/scroll'
+import { gsap, SCRUB } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { useFit } from '../hooks/useFit'
 import { EVENT } from '../data/content'
@@ -12,7 +12,7 @@ export default function Footer() {
   const fit = useFit()
   const root = useGsap((mm) => {
     mm.add(MOTION_OK, () => {
-      const scrub = { trigger: '[data-word-set]', start: 'top bottom', end: 'bottom bottom', scrub: true }
+      const scrub = { trigger: '[data-word-set]', start: 'top bottom', end: 'bottom bottom', scrub: SCRUB }
       gsap.from('[data-letter]', { yPercent: 105, stagger: 0.06, ease: 'none', scrollTrigger: scrub })
       gsap.from('[data-xmas]', { xPercent: -20, rotation: -8, autoAlpha: 0, ease: 'none', scrollTrigger: scrub })
       gsap.from('[data-gift]', { yPercent: 80, stagger: 0.1, ease: 'none', scrollTrigger: scrub })
@@ -20,7 +20,7 @@ export default function Footer() {
   })
 
   return (
-    <footer id="contact" ref={root} data-open className="on-dark overflow-hidden bg-night pt-[clamp(88px,10vw,140px)] text-snow">
+    <footer id="contact" ref={root} className="on-dark overflow-hidden bg-night pt-[clamp(88px,10vw,140px)] text-snow">
       <div className="wrap flex flex-wrap items-end justify-between gap-8">
         <div>
           <p className="t-label text-pop">See you there</p>
@@ -29,7 +29,7 @@ export default function Footer() {
         </div>
         <div className="flex flex-col items-start gap-6 sm:items-end">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
-            {[['nights', 'Nights'], ['activities', 'Doors'], ['faq', 'FAQ'], ['top', 'Back to top ↑']].map(([id, label]) => (
+            {[['nights', 'Nights'], ['activities', 'Activities'], ['faq', 'FAQ'], ['top', 'Back to top ↑']].map(([id, label]) => (
               <a key={id} href={`#${id}`} className="link inline-flex min-h-11 min-w-11 items-center justify-center font-semibold">{label}</a>
             ))}
           </nav>
