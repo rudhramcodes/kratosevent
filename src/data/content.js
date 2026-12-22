@@ -52,6 +52,8 @@ export const VENUE_PHOTOS = [
   { img: '/images/club-img-5.avif', alt: 'The party hall, its walls and ceiling lit in green and gold' },
   { img: '/images/club-img-3.avif', alt: 'The Kratos Club building with its sign', pos: '50% 8%' },
   { img: '/images/club-img-2.avif', alt: "The pool by day, with the children's slide" },
+  { img: '/images/club-img-6.avif', alt: 'The billiards room, with the balls racked on a blue table', pos: '80% 60%' },
+  { img: '/images/club-img-7.avif', alt: 'The pool deck at night, with the gym windows lit above it' },
 ]
 
 // The things to do between the shows. nights: which nights it runs (0 = 25 Dec, 1 = 26, 2 = 27).

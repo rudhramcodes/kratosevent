@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { gsap, ScrollTrigger } from '../lib/scroll'
+import { gsap, ScrollTrigger, scrollToId } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { photoProps } from '../lib/photos'
 import { ACTIVITIES, CATEGORIES, NIGHTS } from '../data/content'
@@ -155,6 +155,8 @@ export default function Activities() {
   const [night, setNight] = useState(null) // null: all nights
   const shown = ACTIVITIES.filter((a) => night === null || a.nights.includes(night))
   const first = useRef(true)
+  const chips = useRef(null)
+  const list = useRef(null)
 
   const root = useGsap((mm) => {
     mm.add(MOTION_OK, () => {
@@ -173,6 +175,13 @@ export default function Activities() {
     ScrollTrigger.refresh()
   }, [night, root])
 
+  const pick = (n) => {
+    setNight(n)
+    // Phones: if the chips are stuck to the top (you've scrolled into the cards), go back to the first card of the new night.
+    // The list's scroll margin leaves room for the stuck chips.
+    if (list.current.getBoundingClientRect().top < chips.current.getBoundingClientRect().bottom) scrollToId('activities-list', 0)
+  }
+
   return (
     <section id="activities" ref={root} className="on-dark relative bg-night py-[clamp(88px,12vw,160px)] text-snow">
       <div className="wrap">
@@ -184,30 +193,33 @@ export default function Activities() {
           <p className="t-lead max-w-[36ch] text-snow/80 lg:text-right">{ACTIVITIES.length} things to do across three nights: mascots, game counters, art stations and roaming artists. Pick a night to see what is on.</p>
         </div>
 
-        <div role="group" aria-label="Show what is on" className="-mx-[var(--gutter)] mt-10 flex gap-2 overflow-x-auto px-[var(--gutter)] pb-2 [scrollbar-width:none]">
-          <button type="button" aria-pressed={night === null} onClick={() => setNight(null)} className="chip">All nights</button>
+        {/* Phones: the chips stay stuck to the top while this section scrolls. */}
+        <div ref={chips} role="group" aria-label="Show what is on" className="-mx-[var(--gutter)] mt-10 flex gap-2 overflow-x-auto px-[var(--gutter)] pb-2 [scrollbar-width:none] max-md:sticky max-md:top-0 max-md:z-20 max-md:mt-7 max-md:bg-night max-md:py-3">
+          <button type="button" aria-pressed={night === null} onClick={() => pick(null)} className="chip">All nights</button>
           {NIGHTS.map((n, i) => (
-            <button key={n.id} type="button" aria-pressed={night === i} onClick={() => setNight(i)} className="chip">{n.date} · {n.title}</button>
+            <button key={n.id} type="button" aria-pressed={night === i} onClick={() => pick(i)} className="chip">{n.date} · {n.title}</button>
           ))}
         </div>
         <p aria-live="polite" className="sr-only">{shown.length} things to do</p>
 
-        {CATEGORIES.map((c) => {
-          const items = shown.filter((a) => a.cat === c.id)
-          if (!items.length) return null
-          return (
-            <div key={c.id} className="mt-12">
-              <h3 className="flex items-baseline gap-3 border-t border-snow/15 pt-5 text-[1.25rem] font-bold tracking-[-0.01em]">
-                {c.label} <span className="text-[0.875rem] font-medium text-snow/60 tabular-nums">{items.length}</span>
-              </h3>
-              {c.id === 'mascots' && items.length > 4 ? <Marquee items={items} /> : (
-                <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
-                  {items.map((a, i) => <Card key={a.name} a={a} wide={i === items.length - 1 && i % 2 === 0} />)}
-                </ul>
-              )}
-            </div>
-          )
-        })}
+        <div ref={list} id="activities-list" className="scroll-mt-20">
+          {CATEGORIES.map((c) => {
+            const items = shown.filter((a) => a.cat === c.id)
+            if (!items.length) return null
+            return (
+              <div key={c.id} className="mt-12">
+                <h3 className="flex items-baseline gap-3 border-t border-snow/15 pt-5 text-[1.25rem] font-bold tracking-[-0.01em]">
+                  {c.label} <span className="text-[0.875rem] font-medium text-snow/60 tabular-nums">{items.length}</span>
+                </h3>
+                {c.id === 'mascots' && items.length > 4 ? <Marquee items={items} /> : (
+                  <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
+                    {items.map((a, i) => <Card key={a.name} a={a} wide={i === items.length - 1 && i % 2 === 0} />)}
+                  </ul>
+                )}
+              </div>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

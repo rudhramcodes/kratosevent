@@ -3,14 +3,17 @@ import { photoProps } from '../lib/photos'
 import { EVENT, VENUE_PHOTOS } from '../data/content'
 
 // Where the tiles sit, in VENUE_PHOTOS order, and how wide each shows (for the photo size).
-// Phones (2 columns): the big photo full width, then the tall lounge beside the hall and the building, then the day pool.
-// lg (6 columns): the big photo and the tall lounge side by side over two rows, the other three in a row under them.
+// Phones (2 columns): the big photo full width, then the tall lounge beside the hall and the building, then the two pools beside the tall billiards room.
+// lg (6 columns): the big photo and the tall lounge side by side over two rows, three in a row under them,
+// then the tall billiards room and the big pool deck: the top rows mirrored.
 const TILES = [
   ['col-span-2 row-span-2 lg:col-span-4', '(min-width: 1024px) 66vw, 100vw'],
   ['row-span-2 lg:col-span-2', '(min-width: 1024px) 33vw, 50vw'],
   ['lg:col-span-2', '(min-width: 1024px) 33vw, 50vw'],
   ['lg:col-span-2', '(min-width: 1024px) 33vw, 50vw'],
-  ['col-span-2 lg:col-span-2', '(min-width: 1024px) 33vw, 100vw'],
+  ['lg:col-span-2', '(min-width: 1024px) 33vw, 50vw'],
+  ['row-span-2 lg:col-span-2', '(min-width: 1024px) 33vw, 50vw'],
+  ['lg:col-span-4 lg:row-span-2', '(min-width: 1024px) 66vw, 50vw'],
 ]
 
 const N = VENUE_PHOTOS.length
@@ -19,7 +22,7 @@ const ROUND = 'grid size-12 place-items-center rounded-full border border-snow/2
 
 // The venue: Kratos Club, shown in its own photographs. No captions: each photo's alt says what it shows.
 // A tap opens the photo large in a native <dialog>: Esc closes it, focus stays inside and returns to the tile.
-// Arrows (buttons, keys or a swipe) step through all five; a tap on the dark around the photo closes it.
+// Arrows (buttons, keys or a swipe) step through them all; a tap on the dark around the photo closes it.
 export default function Club() {
   const [at, setAt] = useState(-1)
   const dlg = useRef(null)

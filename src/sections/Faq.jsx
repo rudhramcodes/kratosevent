@@ -5,7 +5,7 @@ import { FAQ } from '../data/content'
 // One answer open at a time; the height eases open (grid rows 0fr → 1fr, see .acc-body).
 // The plus turns into a cross and its disc fills red.
 export default function Faq() {
-  const [open, setOpen] = useState(0)
+  const [open, setOpen] = useState(-1) // -1: all closed
   return (
     <section id="faq" className="on-dark bg-midnight py-[clamp(88px,12vw,160px)] text-snow">
       <div className="wrap grid gap-10 lg:grid-cols-12 lg:gap-6">
