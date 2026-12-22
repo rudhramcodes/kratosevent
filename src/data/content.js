@@ -80,7 +80,7 @@ export const ACTIVITIES = [
   { cat: 'art', name: 'Balloon Art', text: 'Animals, swords and crowns, twisted from balloons.', nights: [0], img: '/images/balloon-art.avif', pos: '50% 0%' },
   { cat: 'art', name: 'Nail Art', text: 'A little festive sparkle on your nails.', nights: [0], img: '/images/nail-art.avif' },
   { cat: 'art', name: 'Lakh Chudi', text: 'Bangles made fresh, right in front of you.', nights: [0], img: U('1724720790533-160d6280fd81') },
-  { cat: 'art', name: 'Hair Braiding', text: 'Braids and beads, done on the spot.', nights: [1], img: '/images/hair-braiding.avif', pos: '50% 0%' },
+  { cat: 'art', name: 'Hair Braiding', text: 'Braids and beads, done on the spot.', nights: [1], img: '/images/hair-braiding.avif', pos: '50% 45%' },
   { cat: 'art', name: 'Tattoo Art', text: 'Pick a design to wear home.', nights: [1], img: '/images/tattoo-art.avif', pos: '50% 0%' },
   { cat: 'art', name: 'Pottery', text: 'Get your hands in the clay and shape a pot.', nights: [1, 2], img: '/images/pottery.avif', pos: '50% 100%' },
   { cat: 'art', name: 'Mehndi Artist', text: 'Henna designs for your hands.', nights: [2], img: '/images/mehndi-artist.avif', pos: '50% 70%' },
@@ -91,14 +91,14 @@ export const ACTIVITIES = [
   { cat: 'games', name: 'Balloon Shooting', text: 'Take aim and pop as many as you can.', nights: ALL, img: '/images/balloon-shooting.avif', pos: '0% 50%' },
   { cat: 'games', name: 'Maze Runner', text: 'Find your way through the maze and out the other side.', nights: ALL, img: '/images/maze-runner.avif' },
 
-  { cat: 'roaming', name: 'Moving Magician', text: 'Close-up tricks, right where you stand.', nights: ALL, img: U('1558238625-a85cb2a82b39') },
+  { cat: 'roaming', name: 'Moving Magician', text: 'Close-up tricks, right where you stand.', nights: ALL, img: '/images/moving-magician.avif', pos: '50% 85%' },
   { cat: 'roaming', name: 'Clown', text: 'Tricks, jokes and surprises for the little ones.', nights: [0, 2], img: U('1601513445637-997d743ac760') },
-  { cat: 'roaming', name: 'Juggler', text: 'Balls, pins and rings, all in the air.', nights: [0, 2], img: U('1632513982890-bc829882ecfa') },
-  { cat: 'roaming', name: 'Comedy', text: 'A comic walking the crowd.', nights: [0, 2], img: U('1647589047037-ba94e650388f') },
-  { cat: 'roaming', name: 'Digital Magic', text: 'Magic that happens on a screen in your hands.', nights: [0, 2], img: U('1594316663037-23fffae0d4e7') },
-  { cat: 'roaming', name: 'Bubble Art', text: 'Bubbles big enough to stand inside.', nights: [1], img: U('1765739100001-5f16497d969f') },
+  { cat: 'roaming', name: 'Juggler', text: 'Balls, pins and rings, all in the air.', nights: [0, 2], img: '/images/juggler.avif' },
+  { cat: 'roaming', name: 'Comedy', text: 'A comic walking the crowd.', nights: [0, 2], img: '/images/comedy.avif' },
+  { cat: 'roaming', name: 'Digital Magic', text: 'Magic that happens on a screen in your hands.', nights: [0, 2], img: '/images/digital-magic.avif', pos: '50% 100%' },
+  { cat: 'roaming', name: 'Bubble Art', text: 'Bubbles big enough to stand inside.', nights: [1], img: '/images/bubble-art.avif', pos: '50% 20%' },
 
-  { cat: 'rides', name: 'Train Ride', text: 'All aboard for a ride around the grounds.', nights: [1, 2], img: U('1795549416724-461a57f3554c') },
+  { cat: 'rides', name: 'Train Ride', text: 'All aboard for a ride around the grounds.', nights: [1, 2], img: '/images/train-ride.avif' },
 ]
 
 export const FAQ = [
