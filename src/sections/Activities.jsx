@@ -11,7 +11,7 @@ const DAY = NIGHTS.map((n) => n.date.slice(0, 2))
 const when = (nights) => (nights.length === NIGHTS.length ? 'All nights' : nights.map((n) => DAY[n]).join(' · ') + ' Dec')
 
 // One thing to do: its photo fills the card, the name and a line about it sit on the blurred caption.
-// wide: alone in the last row of the phones' two columns, so it fills the row (a.wide: which part of the photo shows then).
+// wide: the first card of an odd-numbered group fills the row on phones, so the two columns below end even (a.wide: which part of the photo shows then).
 function Card({ a, eager = false, wide = false, className = '', ...rest }) {
   return (
     <li data-card={eager ? undefined : ''} className={`relative isolate aspect-[4/5] overflow-hidden rounded-[24px] bg-snow/[0.06] text-snow ${wide ? 'max-md:col-span-2 max-md:aspect-[3/2]' : ''} ${className}`} {...rest}>
@@ -213,7 +213,7 @@ export default function Activities() {
                 </h3>
                 {c.id === 'mascots' && items.length > 4 ? <Marquee items={items} /> : (
                   <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
-                    {items.map((a, i) => <Card key={a.name} a={a} wide={i === items.length - 1 && i % 2 === 0} />)}
+                    {items.map((a, i) => <Card key={a.name} a={a} wide={i === 0 && items.length % 2 === 1} />)}
                   </ul>
                 )}
               </div>

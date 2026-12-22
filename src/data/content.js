@@ -68,7 +68,7 @@ export const CATEGORIES = [
 
 const ALL = [0, 1, 2]
 export const ACTIVITIES = [
-  { cat: 'mascots', name: 'Santa', text: 'Here all three nights. Bring your camera.', nights: ALL, img: '/images/santa-mascot.avif' },
+  { cat: 'mascots', name: 'Santa', text: 'Here all three nights. Bring your camera.', nights: ALL, img: '/images/santa-mascot.avif', wide: '50% 4%' },
   { cat: 'mascots', name: 'Cocomelon', text: 'Waves, hugs and photos.', nights: [0], img: '/images/mascot-cocomelon.avif' },
   { cat: 'mascots', name: 'Gorilla', text: 'Big, loud and up for high fives.', nights: [0], img: '/images/mascot-gorilla.avif' },
   { cat: 'mascots', name: 'Fuku', text: 'A soft bear hug for every kid.', nights: [0], img: '/images/mascot-fuku.avif' },
@@ -76,7 +76,7 @@ export const ACTIVITIES = [
   { cat: 'mascots', name: 'Jerry', text: 'Still one step ahead.', nights: [1], img: '/images/mascot-jerry.avif' },
   { cat: 'mascots', name: 'Spike', text: 'Keeping the peace, mostly.', nights: [1], img: '/images/mascot-spike.avif' },
   { cat: 'mascots', name: 'Panda', text: 'Say hello on the last night.', nights: [2], img: '/images/mascot-panda.avif' },
-  { cat: 'mascots', name: 'Mickey & Minnie', text: 'The famous pair, here for photos.', nights: [2], img: '/images/mascot-mickey.avif', wide: '50% 32%' },
+  { cat: 'mascots', name: 'Mickey & Minnie', text: 'The famous pair, here for photos.', nights: [2], img: '/images/mascot-mickey.avif' },
 
   { cat: 'art', name: 'Sketch Artist', text: 'Sit for a quick portrait to take home.', nights: ALL, img: U('1589637458063-7b054f0c18ab') },
   { cat: 'art', name: 'Balloon Art', text: 'Animals, swords and crowns, twisted from balloons.', nights: [0], img: '/images/balloon-art.avif', pos: '50% 0%' },
@@ -93,11 +93,11 @@ export const ACTIVITIES = [
   { cat: 'games', name: 'Balloon Shooting', text: 'Take aim and pop as many as you can.', nights: ALL, img: '/images/balloon-shooting.avif', pos: '0% 50%' },
   { cat: 'games', name: 'Maze Runner', text: 'Find your way through the maze and out the other side.', nights: ALL, img: '/images/maze-runner.avif' },
 
-  { cat: 'roaming', name: 'Moving Magician', text: 'Close-up tricks, right where you stand.', nights: ALL, img: '/images/moving-magician.avif', pos: '50% 85%' },
+  { cat: 'roaming', name: 'Moving Magician', text: 'Close-up tricks, right where you stand.', nights: ALL, img: '/images/moving-magician.avif', pos: '50% 85%', wide: '50% 30%' },
   { cat: 'roaming', name: 'Clown', text: 'Tricks, jokes and surprises for the little ones.', nights: [0, 2], img: '/images/clown.avif' },
   { cat: 'roaming', name: 'Juggler', text: 'Balls, pins and rings, all in the air.', nights: [0, 2], img: '/images/juggler.avif' },
   { cat: 'roaming', name: 'Comedy', text: 'A comic walking the crowd.', nights: [0, 2], img: '/images/comedy.avif' },
-  { cat: 'roaming', name: 'Digital Magic', text: 'Magic that happens on a screen in your hands.', nights: [0, 2], img: '/images/digital-magic.avif', pos: '50% 100%', wide: '50% 37%' },
+  { cat: 'roaming', name: 'Digital Magic', text: 'Magic that happens on a screen in your hands.', nights: [0, 2], img: '/images/digital-magic.avif', pos: '50% 100%' },
   { cat: 'roaming', name: 'Bubble Art', text: 'Bubbles big enough to stand inside.', nights: [1], img: '/images/bubble-art.avif', pos: '50% 20%' },
 
   { cat: 'rides', name: 'Train Ride', text: 'All aboard for a ride around the grounds.', nights: [1, 2], img: '/images/train-ride.avif', wide: '50% 27%' },
