@@ -6,6 +6,7 @@ export const EVENT = {
   ends: '11:00 PM', // the last point on each night's timeline
   start: '2026-12-25T19:00:00+05:30',
   venue: 'Kratos Club',
+  contacts: { call: '75675 01230', whatsapp: '72039 53128' }, // Kratos Management Team
 }
 
 // An Unsplash photo by its id (the part after "photo-" in its images.unsplash.com address).
@@ -104,6 +105,7 @@ export const ACTIVITIES = [
 ]
 
 export const FAQ = [
+  { q: 'Who can come?', a: 'Entry is free for Kratos members only. Want to invite a friend? Please connect with the Kratos Management Team.', contacts: true },
   { q: 'What time does it start?', a: 'Every night from 7 PM to 11 PM. Urmika hosts the 25th and 26th, Kirti hosts the 27th.' },
   { q: 'Is it good for kids?', a: 'Very. There are mascots, game counters, a train ride, pottery, balloon art, bubbles, clowns and jugglers.' },
   { q: 'What is different each night?', a: 'Night 1 is Bunny Percussionist with DJ Zubin, plus Rancho, mimicry and a magic show. Night 2 is Mehmaan Band with DJ Deni. Night 3 is The NoteBook Band from Jaipur, with DJ Deni.' },

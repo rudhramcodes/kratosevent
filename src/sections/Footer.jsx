@@ -4,6 +4,7 @@ import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { useFit } from '../hooks/useFit'
 import { EVENT } from '../data/content'
 import Roll from '../components/Roll'
+import Contacts from '../components/Contacts'
 import { addToCalendar, shareInvite } from '../lib/invite'
 
 // The last poster: MERRY across the full width in the lineup's Unbounded, letters rising as the footer comes up,
@@ -26,6 +27,8 @@ export default function Footer() {
           <p className="t-label text-pop">See you there</p>
           <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">One night, <span className="block text-pop">or all three.</span></h2>
           <p className="mt-4 font-semibold text-snow/80">{EVENT.dates} · {EVENT.time}</p>
+          <p className="mt-4 text-snow/80">Kratos Management Team</p>
+          <p className="flex flex-wrap gap-x-6"><Contacts className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" /></p>
         </div>
         <div className="flex flex-col items-start gap-6 sm:items-end">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
