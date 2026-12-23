@@ -13,7 +13,7 @@ import { useGsap, MOTION_OK } from '../hooks/useGsap'
 const WIDE = '(min-width: 1024px)'
 
 // Where each letter drifts as you scroll away: the headline comes apart like loose paper letters.
-const SCRUB = { trigger: '#top', start: 'top top', end: 'bottom top', scrub: SMOOTH }
+const SCRUB = { trigger: '#home', start: 'top top', end: 'bottom top', scrub: SMOOTH }
 const DRIFT = [[-40, -6], [-10, 4], [-65, -3], [-25, 8], [-75, -5], [-15, 3], [-55, -7], [-30, 5], [-45, -4]]
 
 // A Christmas card poster in white type. Phones and tablets: the tall moonlit sleigh scene fills the screen,
@@ -44,12 +44,12 @@ export default function Hero() {
       gsap.to('[data-drift]', { yPercent: (i) => DRIFT[i][0], rotation: (i) => DRIFT[i][1], transformOrigin: '50% 50%', ease: 'none', scrollTrigger: SCRUB })
     })
     mm.add(`(max-width: 1023px) and ${MOTION_OK}`, () => {
-      gsap.to('#top h1', { yPercent: -30, autoAlpha: 0.3, ease: 'none', force3D: true, scrollTrigger: SCRUB })
+      gsap.to('#home h1', { yPercent: -30, autoAlpha: 0.3, ease: 'none', force3D: true, scrollTrigger: SCRUB })
     })
   })
 
   return (
-    <section id="top" ref={root} className="on-dark relative isolate flex min-h-[max(100lvh,720px)] flex-col overflow-hidden bg-midnight text-white lg:bg-sky text-shadow-sm text-shadow-night/40 md:max-lg:min-h-[max(100lvh,177.78vw)] lg:min-h-[max(100lvh,600px)]">
+    <section id="home" ref={root} className="on-dark relative isolate flex min-h-[max(100lvh,720px)] flex-col overflow-hidden bg-midnight text-white lg:bg-sky text-shadow-sm text-shadow-night/40 md:max-lg:min-h-[max(100lvh,177.78vw)] lg:min-h-[max(100lvh,600px)]">
       {/* Safari on iPhone (iOS 26 and later) draws the page under its floating toolbar, so the hero is the large viewport
           (lvh, the whole screen) and the picture bleeds under the glass; the bottom padding adds back the toolbar's height
           (lvh - svh) so the countdown sits above it. On desktop lvh = svh, so nothing changes there. */}

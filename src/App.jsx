@@ -31,7 +31,19 @@ export default function App() {
     const onLoad = () => ScrollTrigger.refresh()
     window.addEventListener('load', onLoad)
 
+    // A shared link (/#venue) opens at its section. The browser looks for it before React has drawn it, so go there now, and again
+    // each time the page's height settles (fonts, the pinned invite), until the reader scrolls. A reload or Back keeps their place.
+    const target = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && document.getElementById(location.hash.slice(1))
+    let at = null
+    const settle = new ResizeObserver(() => {
+      if (at !== null && Math.abs(scrollY - at) > 2) return settle.disconnect()
+      target.scrollIntoView()
+      at = scrollY
+    })
+    if (target) settle.observe(document.body)
+
     return () => {
+      settle.disconnect()
       stop()
       stopReveals()
       document.removeEventListener('click', onClick)

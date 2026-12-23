@@ -34,9 +34,9 @@ export function startSmoothScroll(until) {
 }
 
 export function scrollToId(id, offset = -64) {
-  const el = id === 'top' ? 0 : document.getElementById(id)
+  const el = id === 'home' ? 0 : document.getElementById(id)
   if (el === null) return
-  if (lenis) lenis.scrollTo(el, { offset: id === 'top' ? 0 : offset, duration: 1.4 })
+  if (lenis) lenis.scrollTo(el, { offset: id === 'home' ? 0 : offset, duration: 1.4 })
   else if (el === 0) window.scrollTo({ top: 0, behavior: 'smooth' })
   else el.scrollIntoView({ behavior: 'smooth' })
 }
