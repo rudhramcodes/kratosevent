@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import Decor from '../components/Decor'
-import { gsap, scrollToY, SCRUB } from '../lib/scroll'
+import { gsap, ScrollTrigger, scrollToY, SCRUB } from '../lib/scroll'
 import { useGsap, MOTION_OK } from '../hooks/useGsap'
 import { addToCalendar, shareInvite } from '../lib/invite'
 import { EVENT, NIGHTS } from '../data/content'
@@ -26,14 +26,14 @@ function ActionButton({ label, done, run, className }) {
 }
 
 // Who can come: a gold member pass. The notches sit on the tear line, in the section's midnight.
-function MemberPass({ className }) {
+function MemberPass({ className = '' }) {
   return (
-    <aside aria-label="Members only" className={`on-light w-full max-w-[500px] overflow-hidden rounded-[20px] bg-gold px-7 py-6 text-ink xl:px-10 xl:py-7 ${className}`}>
-      <h3 className="font-night text-[clamp(1.25rem,1rem+1vw,1.75rem)] font-bold uppercase leading-[1.1] tracking-[-0.02em]">Exclusive for <span className="block">Kratos members</span></h3>
-      <div aria-hidden="true" className="relative my-5 border-t-2 border-dashed border-ink/35 before:absolute before:-left-10 before:-top-[14px] before:size-[26px] before:rounded-full before:bg-midnight after:absolute after:-right-10 after:-top-[14px] after:size-[26px] after:rounded-full after:bg-midnight xl:before:-left-[53px] xl:after:-right-[53px]" />
+    <aside aria-label="Members only" className={`@container on-light w-full max-w-[500px] overflow-hidden rounded-[20px] bg-gold px-6 py-6 text-ink xl:px-10 xl:py-7 ${className}`}>
+      <h3 className="font-night text-[clamp(1rem,7.5cqw,1.75rem)] font-bold uppercase leading-[1.1] tracking-[-0.02em]">Exclusive for <span className="block">Kratos members</span></h3>
+      <div aria-hidden="true" className="relative my-5 border-t-2 border-dashed border-ink/35 before:absolute before:-left-[37px] before:-top-[14px] before:size-[26px] before:rounded-full before:bg-midnight after:absolute after:-right-[37px] after:-top-[14px] after:size-[26px] after:rounded-full after:bg-midnight xl:before:-left-[53px] xl:after:-right-[53px]" />
       <p className="text-[1.125rem] font-semibold leading-snug">Entry is <b>FREE</b> for Kratos members only.</p>
       <p className="mt-2">Want to invite a friend? Please connect with the Kratos Management Team.</p>
-      <div className="mt-4 grid gap-2 min-[390px]:grid-cols-2"><Contacts className="btn btn-secondary !px-2" /></div>
+      <div className="mt-4 grid gap-2 @min-[300px]:grid-cols-2"><Contacts className="btn btn-secondary !px-2" /></div>
     </aside>
   )
 }
@@ -52,6 +52,15 @@ export default function Invite() {
       const box = () => env[0].getBoundingClientRect()
       const fit = () => Math.min((box().width * 0.82) / card.offsetWidth, (box().height * 0.8) / card.offsetHeight)
 
+      // The open card's scale. Sized to the stage (100svh), not innerHeight: on phones that also counts the space under the browser's
+      // bars, and the card would run over the pass below. Phones keep less room around it, as the pass brings its own space.
+      const open = () => Math.min(1, (stage.offsetHeight - (innerWidth < 768 ? 112 : 160)) / card.offsetHeight)
+      // The pass under the card is as wide as the open card, set before each measure since its height moves everything below.
+      const pass = el.querySelector('[data-pass]')
+      const fitPass = () => { pass.style.width = `${card.offsetWidth * open()}px` }
+      fitPass()
+      ScrollTrigger.addEventListener('refreshInit', fitPass)
+
       gsap.set([...env, '[data-seal]', '[data-hint]', '[data-tap]'], { autoAlpha: 1 })
       const tl = gsap.timeline({
         scrollTrigger: { trigger: stage, start: 'top top', end: '+=170%', pin: true, scrub: SCRUB, invalidateOnRefresh: true, anticipatePin: 1 },
@@ -65,15 +74,13 @@ export default function Invite() {
         .set(flap, { zIndex: 1 }, 0.9)
         .to(card, { y: () => -box().height * 0.8, duration: 1, ease: 'power2.out' }, 1.2)
         .set(card, { zIndex: 6 }, 2.2)
-        // Sized to the stage (100svh), not innerHeight: on phones that also counts the space under the browser's bars, and the card
-        // would run over the pass below. Phones keep less room around it, as the pass brings its own space.
-        .to(card, { y: 32, scale: () => Math.min(1, (stage.offsetHeight - (innerWidth < 768 ? 112 : 160)) / card.offsetHeight), duration: 1.2, ease: 'power2.inOut' }, 2.2)
+        .to(card, { y: 32, scale: open, duration: 1.2, ease: 'power2.inOut' }, 2.2)
         .to(env, { y: () => innerHeight * 0.7, autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 2.2)
         // Both buttons fade in together, with no slide: stopping mid-scroll must never leave them out of line.
         .from('[data-card-action]', { autoAlpha: 0, duration: 0.4 }, 3)
       // A slow, even glide (about 4s) so each step of the opening reads: seal, flap, card out, card grows.
       openTo.current = () => scrollToY(tl.scrollTrigger.end, 4.2)
-      return () => { openTo.current = null }
+      return () => { openTo.current = null; ScrollTrigger.removeEventListener('refreshInit', fitPass); pass.style.width = '' }
     })
   })
 
@@ -147,7 +154,7 @@ export default function Invite() {
       </div>
 
       {/* Phones and tablets: the pass comes after the card, so the heading leads straight to the envelope. Desktop has it beside the heading. */}
-      <div className="wrap relative max-md:mt-6 lg:hidden"><MemberPass className="mx-auto" /></div>
+      <div data-pass className="relative mx-auto w-[min(88vw,440px)] max-md:mt-6 lg:hidden"><MemberPass /></div>
     </section>
   )
 }
