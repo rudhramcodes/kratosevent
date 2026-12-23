@@ -65,7 +65,9 @@ export default function Invite() {
         .set(flap, { zIndex: 1 }, 0.9)
         .to(card, { y: () => -box().height * 0.8, duration: 1, ease: 'power2.out' }, 1.2)
         .set(card, { zIndex: 6 }, 2.2)
-        .to(card, { y: 32, scale: () => Math.min(1, (innerHeight - 160) / card.offsetHeight), duration: 1.2, ease: 'power2.inOut' }, 2.2)
+        // Sized to the stage (100svh), not innerHeight: on phones that also counts the space under the browser's bars, and the card
+        // would run over the pass below. Phones keep less room around it, as the pass brings its own space.
+        .to(card, { y: 32, scale: () => Math.min(1, (stage.offsetHeight - (innerWidth < 768 ? 112 : 160)) / card.offsetHeight), duration: 1.2, ease: 'power2.inOut' }, 2.2)
         .to(env, { y: () => innerHeight * 0.7, autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 2.2)
         // Both buttons fade in together, with no slide: stopping mid-scroll must never leave them out of line.
         .from('[data-card-action]', { autoAlpha: 0, duration: 0.4 }, 3)
@@ -145,7 +147,7 @@ export default function Invite() {
       </div>
 
       {/* Phones and tablets: the pass comes after the card, so the heading leads straight to the envelope. Desktop has it beside the heading. */}
-      <div className="wrap relative lg:hidden"><MemberPass className="mx-auto" /></div>
+      <div className="wrap relative max-md:mt-6 lg:hidden"><MemberPass className="mx-auto" /></div>
     </section>
   )
 }
