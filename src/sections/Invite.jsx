@@ -25,6 +25,19 @@ function ActionButton({ label, done, run, className }) {
   )
 }
 
+// Who can come: a gold member pass. The notches sit on the tear line, in the section's midnight.
+function MemberPass({ className }) {
+  return (
+    <aside aria-label="Members only" className={`on-light w-full max-w-[500px] overflow-hidden rounded-[20px] bg-gold px-7 py-6 text-ink xl:px-10 xl:py-7 ${className}`}>
+      <h3 className="font-night text-[clamp(1.25rem,1rem+1vw,1.75rem)] font-bold uppercase leading-[1.1] tracking-[-0.02em]">Exclusive for <span className="block">Kratos members</span></h3>
+      <div aria-hidden="true" className="relative my-5 border-t-2 border-dashed border-ink/35 before:absolute before:-left-10 before:-top-[14px] before:size-[26px] before:rounded-full before:bg-midnight after:absolute after:-right-10 after:-top-[14px] after:size-[26px] after:rounded-full after:bg-midnight xl:before:-left-[53px] xl:after:-right-[53px]" />
+      <p className="text-[1.125rem] font-semibold leading-snug">Entry is <b>FREE</b> for Kratos members only.</p>
+      <p className="mt-2">Want to invite a friend? Please connect with the Kratos Management Team.</p>
+      <div className="mt-4 grid gap-2 min-[390px]:grid-cols-2"><Contacts className="btn btn-secondary !px-2" /></div>
+    </aside>
+  )
+}
+
 // Midnight, right after the hero, before the lineup. Scroll opens the envelope: the green wax seal pops off, the flap lifts, the card slides
 // out and grows while the envelope drops away. Tapping the envelope glides the page to the end of that same scroll, so tap
 // and scroll play one animation. With reduced motion the open card sits on the page.
@@ -63,7 +76,7 @@ export default function Invite() {
   })
 
   return (
-    <section id="invite" ref={root} className="on-dark relative overflow-hidden bg-midnight pb-12 text-snow">
+    <section id="invite" ref={root} className="on-dark relative overflow-hidden bg-midnight pb-20 text-snow lg:pb-12">
       <div className="snow" />
       <div className="wrap relative grid gap-8 pt-24 md:pt-32 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
@@ -71,14 +84,7 @@ export default function Invite() {
           <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">Your invite <span className="block text-pop">is sealed.</span></h2>
           <p className="t-lead mt-4 text-snow/80">Tap it or scroll to open it, then save the dates.</p>
         </div>
-        {/* Who can come: a gold member pass, read before the envelope opens. The notches sit on the tear line, in the section's midnight. */}
-        <aside aria-labelledby="members-only" className="on-light w-full max-w-[500px] overflow-hidden rounded-[20px] bg-gold px-7 py-6 text-ink lg:w-[400px] lg:rotate-2 xl:w-[500px] xl:px-10 xl:py-7">
-          <h3 id="members-only" className="font-night text-[clamp(1.25rem,1rem+1vw,1.75rem)] font-bold uppercase leading-[1.1] tracking-[-0.02em]">Exclusive for <span className="block">Kratos members</span></h3>
-          <div aria-hidden="true" className="relative my-5 border-t-2 border-dashed border-ink/35 before:absolute before:-left-10 before:-top-[14px] before:size-[26px] before:rounded-full before:bg-midnight after:absolute after:-right-10 after:-top-[14px] after:size-[26px] after:rounded-full after:bg-midnight xl:before:-left-[53px] xl:after:-right-[53px]" />
-          <p className="text-[1.125rem] font-semibold leading-snug">Entry is <b>FREE</b> for Kratos members only.</p>
-          <p className="mt-2">Want to invite a friend? Please connect with the Kratos Management Team.</p>
-          <div className="mt-4 grid gap-2 min-[390px]:grid-cols-2"><Contacts className="btn btn-secondary !px-2" /></div>
-        </aside>
+        <MemberPass className="max-lg:hidden lg:w-[400px] lg:rotate-2 xl:w-[500px]" />
       </div>
 
       <div data-stage className="relative grid h-[100svh] min-h-[620px] place-items-center overflow-hidden [perspective:1400px]">
@@ -137,6 +143,9 @@ export default function Invite() {
         <button type="button" data-tap onClick={() => openTo.current?.()} aria-label="Open your invite" className={`${ENVELOPE} z-[7] cursor-pointer rounded-b-[14px]`} />
         <p data-hint className="t-label invisible motion-reduce:hidden absolute bottom-10 left-0 right-0 text-center">Tap the envelope or scroll ↓</p>
       </div>
+
+      {/* Phones and tablets: the pass comes after the card, so the heading leads straight to the envelope. Desktop has it beside the heading. */}
+      <div className="wrap relative lg:hidden"><MemberPass className="mx-auto" /></div>
     </section>
   )
 }
