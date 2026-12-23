@@ -4,6 +4,7 @@ import Loader from './components/Loader'
 import { loaded } from './lib/loaded'
 import Hero from './sections/Hero'
 import Nights from './sections/Nights'
+import NewYear from './sections/NewYear'
 import Club from './sections/Club'
 import Activities from './sections/Activities'
 import Invite from './sections/Invite'
@@ -48,6 +49,7 @@ export default function App() {
         <Hero />
         <Invite />
         <Nights />
+        <NewYear />
         <Activities />
         <Club />
         <Faq />

@@ -32,7 +32,7 @@ export default function Footer() {
         </div>
         <div className="flex flex-col items-start gap-6 sm:items-end">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
-            {[['nights', 'Nights'], ['activities', 'Activities'], ['faq', 'FAQ'], ['top', 'Back to top ↑']].map(([id, label]) => (
+            {[['nights', 'Nights'], ['new-year', '31 Dec'], ['activities', 'Activities'], ['faq', 'FAQ'], ['top', 'Back to top ↑']].map(([id, label]) => (
               <a key={id} href={`#${id}`} className="link inline-flex min-h-11 min-w-11 items-center justify-center font-semibold">{label}</a>
             ))}
           </nav>

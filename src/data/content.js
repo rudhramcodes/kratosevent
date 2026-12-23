@@ -12,6 +12,19 @@ export const EVENT = {
 // An Unsplash photo by its id (the part after "photo-" in its images.unsplash.com address).
 const U = (id) => `https://images.unsplash.com/photo-${id}`
 
+// New Year's Eve: its own night at its own venue, hidden under the scratch card (sections/NewYear.jsx).
+export const NEW_YEAR = {
+  kind: 'Live concert',
+  artist: 'Kanika Kapoor',
+  img: '/images/kanika-kapoor.avif',
+  photoBy: 'TKM Photography Club', // their mark is on the photo
+  date: '31 December 2026',
+  time: '8 PM to 12 midnight',
+  venue: 'Ramayan Farm',
+  address: 'Valthan-Punagam Rd, Surat, Gujarat 395013',
+  map: 'https://www.google.com/maps/place/Ramayan+Farm/@21.2142452,72.9262899,17z/data=!3m1!4b1!4m6!3m5!1s0x3be045963e01d895:0xcd11bdb8f0b8a9be!8m2!3d21.2142452!4d72.9262899!16s%2Fg%2F11khvhjvsh',
+}
+
 // Each act is one card on the night's timeline. anchor: the night's host, shown in the night's header.
 // time: shown on the timeline when known (none are confirmed yet).
 // img: a real photo from public/images/ ('/images/...'), else a mood photo from Unsplash until the real one comes in.
