@@ -12,21 +12,28 @@ let ctx = null
 export const audioReady = () => ctx?.state === 'running'
 
 // Browsers only allow sound once the page is touched, so every touch asks until it plays, and again if a call stops it.
-// iPhones do not count scrolling or scratching as a tap, and refuse resume() there. Suspending first, as the finger comes
-// down, does open the sound (measured on an iPhone), so the first scratch is heard. Android opens it as the finger lifts.
+// Android opens it as the finger lifts from a tap or a scratch. iPhones refuse resume() for scrolling and scratching, but
+// as the finger comes down they do let an <audio> play and a context be suspended, which frees it to resume (measured on
+// one). The silent <audio> should also keep the sound on with the ringer switch off, so there it loops while the page is open.
 export function unlockOnTouch() {
   const AC = window.AudioContext ?? window.webkitAudioContext
   if (!AC) return
+  if (navigator.audioSession) navigator.audioSession.type = 'playback'
   if (!ctx) { ctx = new AC(); readyCoin() }
-  const unlock = () => { if (!audioReady()) ctx.suspend().then(() => ctx.resume()).catch(() => {}) }
+  const silence = 'ongesturestart' in window ? Object.assign(new Audio('/audio/silence.mp3'), { loop: true }) : null // Safari only
+  const unlock = () => {
+    if (!audioReady()) ctx.suspend().then(() => ctx.resume()).catch(() => {})
+    if (silence?.paused) silence.play().catch(() => {})
+  }
+  const leave = () => { if (document.hidden) silence?.pause() }
   const types = ['touchstart', 'touchend', 'mousedown', 'click', 'keydown']
   types.forEach((t) => addEventListener(t, unlock, { capture: true, passive: true }))
-  return () => types.forEach((t) => removeEventListener(t, unlock, true))
-}
-
-// iPhones mute web sound with the ringer switch unless the page says it plays media.
-export function playAsMedia() {
-  if (navigator.audioSession) navigator.audioSession.type = 'playback'
+  document.addEventListener('visibilitychange', leave)
+  return () => {
+    types.forEach((t) => removeEventListener(t, unlock, true))
+    document.removeEventListener('visibilitychange', leave)
+    silence?.pause()
+  }
 }
 
 function noiseBuffer(ac, seconds, shape = () => 1) {

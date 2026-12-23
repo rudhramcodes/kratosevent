@@ -3,7 +3,7 @@ import Contacts from '../components/Contacts'
 import Roll from '../components/Roll'
 import ConcertShow from '../components/ConcertShow'
 import { gsap, ScrollTrigger, reducedMotion } from '../lib/scroll'
-import { audioReady, playAsMedia, scratchSound, unlockOnTouch } from '../lib/concertSound'
+import { audioReady, scratchSound, unlockOnTouch } from '../lib/concertSound'
 import { brush, makeShavings, paintFoil, scrape, startStroke } from '../lib/foil'
 import { photoProps } from '../lib/photos'
 import { NEW_YEAR } from '../data/content'
@@ -21,10 +21,12 @@ export default function NewYear() {
   const [show, setShow] = useState(false)
   const [touched, setTouched] = useState(false)
   const [bare, setBare] = useState(false) // the foil is off
+  const [held, setHeld] = useState(false) // the coin has stopped until the finger lifts
   const root = useRef(null)
   const foil = useRef(null)
   const title = useRef(null)
   const stroke = useRef(null) // the guest's, while a finger is down
+  const lifted = useRef(false) // a finger has already been lifted from the foil
   const cells = useRef(new Set()) // squares the coin went through: each sheds its shavings once
   const clear = useRef(new Set()) // squares with no foil left, so also those beside the coin's path
   const opened = useRef(false)
@@ -133,7 +135,7 @@ export default function NewYear() {
     return { x: e.clientX - box.left, y: e.clientY - box.top }
   }
   const scratch = (e) => {
-    if (stroke.current?.id !== e.pointerId) return // not scratching, or a second finger
+    if (stroke.current?.id !== e.pointerId || held) return // not scratching, or a second finger, or stopped
     const canvas = foil.current
     // Every point the finger passed, not only the last one of the frame, so quick curves stay round.
     const points = e.nativeEvent.getCoalescedEvents?.() ?? []
@@ -143,19 +145,24 @@ export default function NewYear() {
       const s = stroke.current
       scratchSound(far / Math.max(e.timeStamp - s.time, 4))
       s.time = e.timeStamp
+      s.far += far
+      // Android only allows sound once a finger lifts, so a guest who never lifts would scratch it all in silence. The
+      // first stroke stops after one pass across the ticket; lifting always frees it, with or without sound.
+      if (e.pointerType !== 'mouse' && !lifted.current && !audioReady() && s.far > canvas.clientWidth) setHeld(true)
     }
     if (scratched() >= ENOUGH) reveal()
   }
   const start = (e) => {
     if (e.button || opened.current || stroke.current) return
-    playAsMedia()
     setTouched(true)
     e.currentTarget.setPointerCapture(e.pointerId)
-    stroke.current = { ...startStroke(foil.current, point(e), brush(foil.current) * 1.15), id: e.pointerId, time: e.timeStamp }
+    stroke.current = { ...startStroke(foil.current, point(e), brush(foil.current) * 1.15), id: e.pointerId, time: e.timeStamp, far: 0 }
   }
   const stop = (e) => {
     if (stroke.current?.id !== e.pointerId) return
     stroke.current = null
+    lifted.current = true
+    setHeld(false)
     if (opened.current) { if (bare) begin(); return }
     if (cells.current.size <= 3) setTouched(false) // only a tap: the hand comes back
   }
@@ -197,6 +204,9 @@ export default function NewYear() {
               <path d="M7 15l-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8v-3a2 2 0 1 0-4 0v-1a2 2 0 1 0-4 0V9a2 2 0 1 0-4 0V4a2 2 0 1 0-4 0v10z" />
               <path className="fill-none" d="M10 9v2.5M14 10v1.5M18 11v1" strokeLinecap="round" />
             </svg>
+            <p role="status" className="pointer-events-none absolute inset-x-5 bottom-5 z-[3] text-center">
+              {held && <span className="inline-block rounded-full bg-ink px-5 py-3 text-[1rem] font-semibold leading-tight text-snow">Lift your finger, then rub again</span>}
+            </p>
           </div>
 
           {/* The stub, torn along the dashed edge: across on phones, down the side on lg. Both states share one cell, so on lg the ticket keeps its size. */}
@@ -207,7 +217,7 @@ export default function NewYear() {
             <div className={`self-center [grid-area:1/1] ${open ? 'hidden' : ''}`}>
               <h3 className="font-night text-[clamp(1.375rem,1.1rem+1.2vw,2rem)] font-bold leading-[1.1] tracking-[-0.03em]">Who is on <span className="lg:block">stage?</span></h3>
               <p className="mt-3 max-w-[34ch] text-ink-2">Rub the gold with your finger or mouse. Turn your sound on first.</p>
-              <button type="button" onClick={() => { playAsMedia(); reveal() }} className="btn btn-secondary mt-5 w-full sm:w-auto"><Roll>Show me the ticket</Roll></button>
+              <button type="button" onClick={reveal} className="btn btn-secondary mt-5 w-full sm:w-auto"><Roll>Show me the ticket</Roll></button>
             </div>
 
             <div data-details className={`self-center [grid-area:1/1] ${open ? '' : 'max-lg:hidden lg:invisible'}`}>
