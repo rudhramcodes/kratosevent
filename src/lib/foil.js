@@ -15,8 +15,8 @@ const scaled = (canvas) => {
   return ctx
 }
 
-// The gold foil: flat two-tone rays from behind the date, like a firework, and what to do written under it.
-export function paintFoil(canvas) {
+// The gold foil: flat two-tone rays from behind the date, like a firework, and what to do (`label`) written under it.
+export function paintFoil(canvas, label) {
   const { clientWidth: w, clientHeight: h } = canvas
   const ctx = scaled(canvas)
   const ink = color('ink')
@@ -45,7 +45,7 @@ export function paintFoil(canvas) {
   ctx.fill()
   ctx.fillStyle = gold
   ctx.font = '700 17px "Rethink Sans", sans-serif'
-  ctx.fillText('Scratch to reveal', x, pill + 28)
+  ctx.fillText(label, x, pill + 28)
 }
 
 // The coin's middle takes everything off, this much of the stroke's width. Past it the rough rim only tears slivers

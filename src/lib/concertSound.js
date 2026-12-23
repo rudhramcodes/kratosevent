@@ -11,16 +11,24 @@ let ctx = null
 
 export const audioReady = () => ctx?.state === 'running'
 
+const SAFARI = 'ongesturestart' in window
+// Android opens the sound only as a finger lifts, never while it scrolls or scratches, so there the ticket asks for a tap first.
+export const tapOpensSound = () => 'AudioContext' in window && !SAFARI && matchMedia('(pointer: coarse)').matches
+
 // Browsers only allow sound once the page is touched, so every touch asks until it plays, and again if a call stops it.
 // Android opens it as the finger lifts from a tap or a scratch. iPhones refuse resume() for scrolling and scratching, but
 // as the finger comes down they do let an <audio> play and a context be suspended, which frees it to resume (measured on
 // one). The silent <audio> should also keep the sound on with the ringer switch off, so there it loops while the page is open.
-export function unlockOnTouch() {
+// onOpen: called when the sound is on.
+export function unlockOnTouch(onOpen) {
   const AC = window.AudioContext ?? window.webkitAudioContext
   if (!AC) return
   if (navigator.audioSession) navigator.audioSession.type = 'playback'
   if (!ctx) { ctx = new AC(); readyCoin() }
-  const silence = 'ongesturestart' in window ? Object.assign(new Audio('/audio/silence.mp3'), { loop: true }) : null // Safari only
+  const opened = () => { if (audioReady()) onOpen() }
+  opened()
+  ctx.addEventListener('statechange', opened)
+  const silence = SAFARI ? Object.assign(new Audio('/audio/silence.mp3'), { loop: true }) : null
   const unlock = () => {
     if (!audioReady()) ctx.suspend().then(() => ctx.resume()).catch(() => {})
     if (silence?.paused) silence.play().catch(() => {})
@@ -30,6 +38,7 @@ export function unlockOnTouch() {
   types.forEach((t) => addEventListener(t, unlock, { capture: true, passive: true }))
   document.addEventListener('visibilitychange', leave)
   return () => {
+    ctx.removeEventListener('statechange', opened)
     types.forEach((t) => removeEventListener(t, unlock, true))
     document.removeEventListener('visibilitychange', leave)
     silence?.pause()

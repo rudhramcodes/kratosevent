@@ -3,7 +3,7 @@ import Contacts from '../components/Contacts'
 import Roll from '../components/Roll'
 import ConcertShow from '../components/ConcertShow'
 import { gsap, ScrollTrigger, reducedMotion } from '../lib/scroll'
-import { audioReady, scratchSound, unlockOnTouch } from '../lib/concertSound'
+import { audioReady, scratchSound, tapOpensSound, unlockOnTouch } from '../lib/concertSound'
 import { brush, makeShavings, paintFoil, scrape, startStroke } from '../lib/foil'
 import { photoProps } from '../lib/photos'
 import { NEW_YEAR } from '../data/content'
@@ -19,6 +19,7 @@ const COIN = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w
 export default function NewYear() {
   const [open, setOpen] = useState(false)
   const [show, setShow] = useState(false)
+  const [tapFirst, setTapFirst] = useState(tapOpensSound) // Android: the foil waits for a tap, so even the first scratch is heard
   const [touched, setTouched] = useState(false)
   const [bare, setBare] = useState(false) // the foil is off
   const [held, setHeld] = useState(false) // the coin has stopped until the finger lifts
@@ -36,20 +37,24 @@ export default function NewYear() {
 
   useEffect(() => {
     const canvas = foil.current
+    let stale = false
     const paint = () => {
-      if (opened.current) return
+      if (stale || opened.current) return
       cells.current.clear()
       clear.current.clear()
-      paintFoil(canvas)
+      paintFoil(canvas, tapFirst ? 'Tap to start' : 'Scratch to reveal')
     }
-    if (!reducedMotion()) shavings.current = makeShavings(dust.current)
     const ro = new ResizeObserver(paint) // also fires once at the start
     ro.observe(canvas)
     // The canvas cannot swap its font in later by itself.
     document.fonts?.load('700 40px Unbounded').then(() => { if (!cells.current.size) paint() }, () => {})
-    return () => { ro.disconnect(); rest.current?.kill(); shavings.current?.stop() }
+    return () => { stale = true; ro.disconnect() }
+  }, [tapFirst])
+  useEffect(() => {
+    if (!reducedMotion()) shavings.current = makeShavings(dust.current)
+    return () => { rest.current?.kill(); shavings.current?.stop() }
   }, [])
-  useEffect(unlockOnTouch, [])
+  useEffect(() => unlockOnTouch(() => setTapFirst(false)), [])
 
   // The coin moves on: foil comes off and shavings fly wherever there still was some. Returns how far it went.
   const rub = (s, to, size) => {
@@ -153,12 +158,16 @@ export default function NewYear() {
     if (scratched() >= ENOUGH) reveal()
   }
   const start = (e) => {
-    if (e.button || opened.current || stroke.current) return
+    if (e.button || opened.current || stroke.current || tapFirst) return
     setTouched(true)
     e.currentTarget.setPointerCapture(e.pointerId)
     stroke.current = { ...startStroke(foil.current, point(e), brush(foil.current) * 1.15), id: e.pointerId, time: e.timeStamp, far: 0 }
   }
   const stop = (e) => {
+    if (tapFirst && e.type === 'pointerup') { // the sound opens now; if it cannot, the scratching still can
+      lifted.current = true
+      setTapFirst(false)
+    }
     if (stroke.current?.id !== e.pointerId) return
     stroke.current = null
     lifted.current = true
@@ -200,7 +209,7 @@ export default function NewYear() {
             <canvas ref={foil} aria-hidden="true" onPointerDown={start} onPointerMove={scratch} onPointerUp={stop} onPointerCancel={stop} style={{ cursor: COIN }}
               className={`absolute inset-0 z-[2] size-full touch-none drop-shadow-[0_1px_1px_rgb(0_0_0/0.45)] transition-opacity duration-300 ${bare ? 'pointer-events-none opacity-0' : ''}`} />
             {/* A hand rubbing the air over the foil: how to do it. It never scratches anything itself. */}
-            <svg aria-hidden="true" viewBox="0 0 24 24" className={`rub-hand pointer-events-none absolute left-1/2 top-[74%] z-[3] w-[clamp(64px,13cqw,92px)] fill-snow stroke-ink stroke-[1.3] transition-opacity duration-300 [stroke-linejoin:round] ${touched ? 'opacity-0' : ''}`}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className={`rub-hand ${tapFirst ? 'tap' : ''} pointer-events-none absolute left-1/2 top-[74%] z-[3] w-[clamp(64px,13cqw,92px)] fill-snow stroke-ink stroke-[1.3] transition-opacity duration-300 [stroke-linejoin:round] ${touched ? 'opacity-0' : ''}`}>
               <path d="M7 15l-1.76-1.76a2 2 0 0 0-2.83 2.82l3.6 3.6C7.5 21.14 9.2 22 12 22h2a8 8 0 0 0 8-8v-3a2 2 0 1 0-4 0v-1a2 2 0 1 0-4 0V9a2 2 0 1 0-4 0V4a2 2 0 1 0-4 0v10z" />
               <path className="fill-none" d="M10 9v2.5M14 10v1.5M18 11v1" strokeLinecap="round" />
             </svg>

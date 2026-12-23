@@ -134,6 +134,12 @@
     24%, 48% { transform: translate(105%, 6%) rotate(2deg); }
     60% { transform: translate(-60%, -6%) rotate(-12deg); }
   }
+  /* Android: it taps first. */
+  .rub-hand.tap { animation: tap 1.4s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  @keyframes tap {
+    0%, 60%, 100% { transform: rotate(-8deg); }
+    30% { transform: translateY(-14%) rotate(-8deg) scale(0.88); }
+  }
 
   /* Word masks for heading reveals (lib/reveals.js). Padding keeps serif tails inside the mask. */
   .rw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.06em 0.1em; margin: 0 -0.06em -0.1em; }
