@@ -45,7 +45,7 @@ export function startReveals() {
   const mm = gsap.matchMedia()
   mm.add(MOTION_OK, () => {
     // [data-hint]: the envelope's own timeline shows and hides it (Invite.jsx).
-    const below = (sel, root = document) => gsap.utils.toArray(sel, root).filter((el) => !el.closest('#top, [data-night], [data-hint]'))
+    const below = (sel, root = document) => gsap.utils.toArray(sel, root).filter((el) => !el.closest('#home, [data-night], [data-hint]'))
     const done = new Set()
     const ease = 'power4.out'
 

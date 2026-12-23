@@ -184,7 +184,7 @@ export default function Nights() {
   const words = night.title.split(' ')
 
   return (
-    <section id="nights" ref={root} className="on-dark relative bg-night text-snow pb-[clamp(72px,12vw,140px)] pt-[clamp(72px,12vw,140px)]">
+    <section id="lineup" ref={root} className="on-dark relative bg-night text-snow pb-[clamp(72px,12vw,140px)] pt-[clamp(72px,12vw,140px)]">
       <div className="wrap">
         <div>
           <p className="t-label text-pop">The lineup</p>

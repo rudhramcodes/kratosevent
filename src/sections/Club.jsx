@@ -34,7 +34,7 @@ export default function Club() {
 
   // Midnight, a step darker than the lineup's night blue above: the night photos glow on it, and the edge between the two still shows.
   return (
-    <section id="club" className="on-dark bg-midnight py-[clamp(72px,10vw,140px)] text-snow">
+    <section id="venue" className="on-dark bg-midnight py-[clamp(72px,10vw,140px)] text-snow">
       <div className="wrap">
         <p className="t-label text-pop">The venue</p>
         <h2 className="t-h2 mt-4 font-night text-[clamp(2.125rem,1rem+4.4vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.03em]">{EVENT.venue}. <span className="block text-pop">See you there.</span></h2>
